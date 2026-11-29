@@ -4,6 +4,10 @@ Plays animations made with [SpriteStudio](https://www.webtech.co.jp/eng/spritest
 
 **Documentation:** <https://cri-middleware.github.io/SSPlayerForUnity/> · 日本語: <https://cri-middleware.github.io/SSPlayerForUnity/ja/>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cri-middleware/SSPlayerForUnity/HEAD/docs/en/assets/ringo-playback.webp" width="720" alt="SpriteStudio Player for Unity playing SpriteStudio animations">
+</p>
+
 ## Install
 
 In **Edit > Project Settings > Package Manager**, add `https://registry.npmjs.org` as a scoped registry for `jp.co.cri-mw`, then install `jp.co.cri-mw.spritestudio.ssplayer-unity` with Package Manager's **Install package by name...**. The [Installation Guide](https://cri-middleware.github.io/SSPlayerForUnity/setup/install/) has the steps, and the tarball from GitHub Releases as the other route. *(Package Manager's "Install package from git URL..." does not work for this package, since the native binaries ship only in the released package.)*
