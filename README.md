@@ -4,6 +4,10 @@
 
 **Professional 2D animations for your Unity games. A plugin that balances intuitive usability with extreme performance.**
 
+<p align="center">
+  <img src="./docs/en/assets/ringo-playback.webp" width="720" alt="Two SpriteStudioPlayer components drawn by Unity. On the left, Ringo, a cat with an apple on its head, crossfades from idle to walking, cheering and dancing; on the right, a crowd of Ringos built from instances moves together.">
+</p>
+
 A high-performance plugin for playing back animations (`.ssab`) created with **[SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/)** inside [Unity](https://unity.com/). By combining Unity's powerful features with the expressive capabilities of a dedicated animation tool, it easily integrates raster-based 2D animations into your Unity projects.
 
 ## ✨ Why use SpriteStudio with Unity?

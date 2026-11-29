@@ -4,6 +4,10 @@
 
 **Unity のゲームに、プロフェッショナルな 2D アニメーションを。直感的な使いやすさと、極限のパフォーマンスを両立するプラグイン。**
 
+<p align="center">
+  <img src="./docs/en/assets/ringo-playback.webp" width="720" alt="Unity が描いた 2 つの SpriteStudioPlayer。左では、頭にりんごを載せた猫の Ringo が、待機から歩く・喜ぶ・踊るへクロスフェードで切り替わり、右では、インスタンスで組んだ何匹もの Ringo が一緒に動いている。">
+</p>
+
 **[SpriteStudio](https://www.webtech.co.jp/spritestudio/)** のアニメーション (`.ssab`) を [Unity](https://unity.com/) 上で再生するためのハイパフォーマンスなプラグインです。Unity の強力な機能と、専用アニメーションツールの表現力を組み合わせることで、ラスターベースの 2D アニメーションを Unity プロジェクトへ簡単に実装・再生することができます。
 
 ## ✨ SpriteStudio を Unity で使うメリット
