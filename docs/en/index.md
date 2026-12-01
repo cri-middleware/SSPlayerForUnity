@@ -17,9 +17,10 @@ This documentation is organized by purpose, as follows.
 - **For Users** — Install the package and play back animations
     - [Installation](./setup/install.md): Adding the package to your Unity project
     - [Basic Usage](./workflow/usage_basic.md): Placing components and playing back
+    - [Playing from a Script](./workflow/script_playback.md): Giving a component an asset, playing, holding and stopping it from C#, and adding one from a script
     - [Asset Import and Editor Integration](./workflow/usage_asset_pipeline.md): Start here for your first `.sspj` import
     - [Generated Assets and AssetBundle](./workflow/generated_assets.md): Per-file roles, dependencies, and how to split bundles
-    - [Script Control and Events](./workflow/usage_scripting.md): Control from C# / Timeline and receiving events
+    - [Script Control and Events](./workflow/usage_scripting.md): Events, part tracking, part overrides and texture swaps from C#, and Timeline
     - [Motion Blending](./workflow/motion_blending.md): Layering animations on tracks and cross-fading between them
     - [Buttons & UI States](./workflow/ui_buttons.md): uGUI buttons and toggles that show their state, and taking the pointer on the artwork only
     - [Performance Tuning and Advanced Settings](./workflow/tips.md): Pixels Per Unit, frame skipping, per-part shaders, masking and the Canvas path's constraints

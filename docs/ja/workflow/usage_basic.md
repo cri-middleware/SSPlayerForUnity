@@ -2,7 +2,7 @@
 
 [← ドキュメント目次へ戻る](../index.md)
 
-ここでは、`.sspj` をインポートしてからアニメーションを再生するまでの最短手順を説明します。インポートの詳細は [アセットのインポートとエディタ連携](./usage_asset_pipeline.md)、スクリプトによる制御は [スクリプト制御とイベント](./usage_scripting.md) を参照してください。
+ここでは、`.sspj` をインポートしてからアニメーションを再生するまでの最短手順を説明します。インポートの詳細は [アセットのインポートとエディタ連携](./usage_asset_pipeline.md)、スクリプトからの再生は [スクリプトから再生する](./script_playback.md) を参照してください。
 
 > [!NOTE]
 > パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
@@ -91,6 +91,8 @@ public class Sample : MonoBehaviour
     }
 }
 ```
+
+スクリプトからアセットを渡す方法、スクリプトでコンポーネントを追加する方法、一時停止・停止は [スクリプトから再生する](./script_playback.md) にあります。
 
 ## インスペクタの主な設定項目
 

@@ -96,7 +96,7 @@ The incoming animation takes track 0 over **when the fade begins**, not when it 
 
 - `CurrentAnimation` — and the inspector's **Animation Name** — name it straight after the call. `OnAnimationStarted` is not raised: the switch carries on track 0's play state. `SetAnimation()` with the name the fade left behind switches back; with the incoming name it changes nothing, and the fade carries on.
 - Its cells, hide and the other values that cannot be blended show from the first frame of the fade. `IsPlaying`, `IsFinished`, `JustLooped`, `FrameNo` and `OnAnimationFinished` / `OnAnimationLooped` report it: the outgoing animation running out during the fade does not finish the character.
-- It plays with the player's `SpeedScale`, `FrameRate`, `FrameSkipEnabled`, playback direction and `LoopCount`, as if `SetAnimation()` had switched to it. Its [section](./usage_scripting.md#example-seek-and-section-playback) is its own whole length.
+- It plays with the player's `SpeedScale`, `FrameRate`, `FrameSkipEnabled`, playback direction and `LoopCount`, as if `SetAnimation()` had switched to it. Its [section](./script_playback.md#example-seek-and-section-playback) is its own whole length.
 - Its events fire from the start of the fade, and the outgoing animation's stop — see [Events](#events) below.
 
 `SetTrackAnimation(0, ...)` switches track 0 the same way, without the fade.

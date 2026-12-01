@@ -96,7 +96,7 @@ _player.FadeTrack(1, 0f, 0.2f);                 // 0.2 秒かけて重ねたト�
 
 - `CurrentAnimation`（とインスペクタの **Animation Name**）は、呼んだ直後から入ってくるアニメーションの名前になります。`OnAnimationStarted` は発生しません。切り替えは track 0 の再生状態をそのまま引き継ぎます。フェードが残していった側の名前で `SetAnimation()` を呼ぶとそちらへ戻り、入ってくる側の名前なら何も変わらずフェードが続きます。
 - セル・非表示など補間できない値は、フェードの最初のフレームから入ってくる側のものになります。`IsPlaying`・`IsFinished`・`JustLooped`・`FrameNo` と `OnAnimationFinished` / `OnAnimationLooped` も入ってくる側の状態を報告します。出ていく側がフェード中に終わっても、キャラクターは終了になりません。
-- 入ってくる側は、`SetAnimation()` で切り替えたときと同じく、プレーヤの `SpeedScale`・`FrameRate`・`FrameSkipEnabled`・再生方向・`LoopCount` で再生されます。再生[区間](./usage_scripting.md#例-シークと区間再生)はそのアニメーションの全体です。
+- 入ってくる側は、`SetAnimation()` で切り替えたときと同じく、プレーヤの `SpeedScale`・`FrameRate`・`FrameSkipEnabled`・再生方向・`LoopCount` で再生されます。再生[区間](./script_playback.md#例-シークと区間再生)はそのアニメーションの全体です。
 - イベントはフェードの開始から入ってくる側が発火し、出ていく側は止まります。下の [イベント](#イベント) を参照してください。
 
 `SetTrackAnimation(0, ...)` も、フェードせずに同じように track 0 を切り替えます。

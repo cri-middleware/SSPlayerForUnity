@@ -2,7 +2,7 @@
 
 [← Back to documentation index](../index.md)
 
-This page describes the shortest path from importing a `.sspj` to playing back an animation. For import details, see [Asset Import and Editor Integration](./usage_asset_pipeline.md); for control via scripting, see [Script Control and Events](./usage_scripting.md).
+This page describes the shortest path from importing a `.sspj` to playing back an animation. For import details, see [Asset Import and Editor Integration](./usage_asset_pipeline.md); to play it from C#, see [Playing from a Script](./script_playback.md).
 
 > [!NOTE]
 > SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
@@ -91,6 +91,8 @@ public class Sample : MonoBehaviour
     }
 }
 ```
+
+Giving the component an asset from a script, adding the component from a script, and holding or stopping playback are on [Playing from a Script](./script_playback.md).
 
 ## Main Inspector settings
 
