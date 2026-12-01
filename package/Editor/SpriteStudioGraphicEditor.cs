@@ -30,7 +30,7 @@ namespace SpriteStudio.Editor
         private SerializedProperty _onAudioEventProp;
 
         private static readonly GUIContent _frameSkippingLabel = new GUIContent("Frame Skipping",
-            "ON: advance by elapsed time even when frames are dropped under load (real-time tracking). OFF: advance exactly one frame per update (frame-by-frame).");
+            "ON: advance by elapsed time even when frames are dropped under load (real-time tracking). OFF: never skip a frame, and fall behind the clock instead when updates cannot keep up.");
         private static readonly GUIContent _subFrameInterpolationLabel = new GUIContent("Sub-Frame Interpolation",
             "ON: interpolate between frames for smooth rendering (fluid at high FPS). OFF: snap to keyframes (stepped look).");
 

@@ -175,9 +175,9 @@ namespace SpriteStudio.Runtime
             }
         }
 
-        [Tooltip("Real-time tracking (timed). ON: advance by elapsed time even when frames drop under load. OFF (fixed): always advance exactly one frame per update (frame-by-frame).")]
+        [Tooltip("Real-time tracking (timed). ON: advance by elapsed time even when frames drop under load. OFF (fixed): never skip a frame, and fall behind the clock instead when updates cannot keep up.")]
         [SerializeField] private bool _skipFrames = true;
-        /// <summary>On: playback follows elapsed time, skipping frames under load. Off: each update advances exactly one frame.</summary>
+        /// <summary>On: playback follows elapsed time, skipping frames under load. Off: no frame is skipped, and playback falls behind the clock instead when updates cannot keep up.</summary>
         public bool FrameSkipEnabled
         {
             get => _core.Internal != null ? _core.Internal.IsFrameSkipEnabled() : _skipFrames;
