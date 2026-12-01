@@ -109,7 +109,7 @@ public class Sample : MonoBehaviour
 | **Auto Play** | `true` | シーンの実行起動時と、コンポーネントを再び有効にしたときに自動再生するか |
 | **Loop Count** | `-1` | ループ回数（`-1` = 無限 / `1` = 1 回 / `n` = n 回 / `0` = 無限、`-1` の別名） |
 | **Speed Scale** | `1.0` | 再生速度の倍率（`0`〜`4` のスライダー。`0` は停止） |
-| **Frame Skipping** | `true` | 実時間追従。ON = 経過時間ぶん進める / OFF = 毎 update で 1 フレームずつ |
+| **Frame Skipping** | `true` | 実時間追従。ON = 経過時間ぶん進める / OFF = フレームを飛ばさず、update が追いつかないときは実時間より遅れる |
 | **Sub-Frame Interpolation** | `false` | フレーム間補間（サブフレーム描画）を行うか |
 
 音声の項目も共通です。

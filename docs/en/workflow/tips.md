@@ -20,7 +20,7 @@ The **Pixels Per Unit (PPU)** of `SpriteStudioPlayer` (world) is the factor that
 | Setting | Behavior | Use case |
 |---|---|---|
 | ON (default / timed) | Advances frames by the elapsed time. Even if frames are dropped under load, the **playback time stays constant** | Normal playback |
-| OFF (fixed) | Always advances exactly one frame per update (frame-by-frame) | When you need to reliably draw every frame, such as for verification or recording |
+| OFF (fixed) | Never skips a frame; falls behind the clock when updates cannot keep up | When you need to reliably draw every frame, such as for verification or recording |
 
 ## Sub-Frame Interpolation
 

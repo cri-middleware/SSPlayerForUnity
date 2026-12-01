@@ -109,7 +109,7 @@ Item names are written exactly as they appear in the Inspector, and each table f
 | **Auto Play** | `true` | Whether to play back automatically when the scene starts running, and again whenever the component is enabled again |
 | **Loop Count** | `-1` | Number of loops (`-1` = infinite / `1` = once / `n` = n times / `0` = infinite, a synonym for `-1`) |
 | **Speed Scale** | `1.0` | Playback speed multiplier (a `0`–`4` slider; `0` is a stop) |
-| **Frame Skipping** | `true` | Real-time tracking. ON = advance by the elapsed time / OFF = advance one frame per update |
+| **Frame Skipping** | `true` | Real-time tracking. ON = advance by the elapsed time / OFF = never skip a frame; fall behind the clock when updates cannot keep up |
 | **Sub-Frame Interpolation** | `false` | Whether to perform inter-frame interpolation (sub-frame rendering) |
 
 The audio items are common too.
