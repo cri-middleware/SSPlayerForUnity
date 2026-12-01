@@ -20,7 +20,7 @@ SpriteStudio のアニメーションを uGUI のボタンやトグルにして�
 
 ## 状態を作る
 
-1 つのアニメーションに、状態と同じ名前のラベルを置きます。`normal`・`hover`・`pressed`・`disabled`・`focused` で、小文字の完全一致です。状態は、そのラベルから、名前を問わず次のラベルの 1 フレーム手前まで（無ければアニメーションの終わりまで）をループ再生します。
+1 つのアニメーションに、状態と同じ名前の[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)を置きます。`normal`・`hover`・`pressed`・`disabled`・`focused` で、小文字の完全一致です。状態は、そのラベルから、名前を問わず次のラベルの 1 フレーム手前まで（無ければアニメーションの終わりまで）をループ再生します。
 
 | uGUI | 流すラベル | そのラベルが無いとき |
 |---|---|---|
