@@ -4,6 +4,9 @@
 
 ここでは、`.sspj` をインポートしてからアニメーションを再生するまでの最短手順を説明します。インポートの詳細は [アセットのインポートとエディタ連携](./usage_asset_pipeline.md)、スクリプトによる制御は [スクリプト制御とイベント](./usage_scripting.md) を参照してください。
 
+> [!NOTE]
+> パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
+
 ## 1. アニメーションをインポートする
 
 1. Unity メニューから **Window > SpriteStudio > Importer** を開きます。

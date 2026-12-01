@@ -20,7 +20,7 @@ A high-performance plugin for playing back animations (`.ssab`) created with **[
 
 ## 📚 Documentation
 
-For detailed instructions, see the documents in the `docs/` folder — structured step by step, and where the data-flow diagram, key features and system requirements live.
+For detailed instructions, see the documents in the `docs/` folder — structured step by step, and where the key features and system requirements live.
 
 - [**Documentation site (hosted)**](https://cri-middleware.github.io/SSPlayerForUnity/)
 - [**Documentation (English)**](./docs/en/index.md)

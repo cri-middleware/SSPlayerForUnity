@@ -33,7 +33,7 @@ plugins:
         Unity 向けの Player で、エディタ中心の作りです。`.sspj` を SS Importer ウィンドウにドロップし、できたアセットを Hierarchy へドラッグして Play を押すと再生できます。`SpriteStudioPlayer` はワールド空間に、`SpriteStudioGraphic` は uGUI の Canvas に描画します。機能がどちらのものかは各ページに書いてあります。
       sections:
         利用者向けガイド:
-          - index.md: "このプラグインの概要、主な機能、`.sspj` から `.ssab` を経てシーン上のコンポーネントに至る流れ、公式のサンプルデータ（Ringo、パーティクル）、関連リポジトリ。"
+          - index.md: "このプラグインの概要と、`.sspj` から再生までの最初の手順（SS Importer ウィンドウ、Hierarchy、Play）、公式のサンプルデータ（Ringo、パーティクル）、目次、主な機能、関連リポジトリ。"
           - setup/install.md: "プロジェクトへのパッケージの導入。対応する Unity のバージョン・レンダーパイプライン・プラットフォーム、npm（Scoped Registries）または tarball からのインストール、`SHA256SUMS` によるダウンロードの検証、git URL からは導入できない理由、Burst の再起動ダイアログ。"
           - workflow/usage_basic.md: "`.sspj` のインポートから最初の 1 フレームまで。SS Importer ウィンドウ、`SpriteStudioPlayer`（ワールド）と `SpriteStudioGraphic`（Canvas）の配置（ドラッグ＆ドロップか Add Component）、スクリプトからの再生、両コンポーネントのインスペクタの設定項目（Anime Asset・Animation Name・Auto Play・Loop Count・Speed Scale・Flip X・Offset・Fit・Align）、編集モードでのプレビュー、マスクパーツ。"
           - workflow/usage_asset_pipeline.md: "SS Importer ウィンドウでの `.sspj` の初回インポート、Unity から SpriteStudio を開く Open SSPJ と保存後の Reconvert、生成される `SpriteStudioAnimeAsset` のフィールド、チーム開発で `.ssab` と `.sspj` の対応を保つ方法（`SpriteStudioSourceMap.json`、Relink SSPJ）。"

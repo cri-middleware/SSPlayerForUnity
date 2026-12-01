@@ -20,7 +20,7 @@ While the game runs, the button plays the graphic: it selects the animation, set
 
 ## Authoring the states
 
-In one animation, put a label named after each state: `normal`, `hover`, `pressed`, `disabled`, `focused` — lower case, matched exactly. A state plays from its label to the frame before the next label of any name (or to the end of the animation), looping.
+In one animation, put a [label](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after each state: `normal`, `hover`, `pressed`, `disabled`, `focused` — lower case, matched exactly. A state plays from its label to the frame before the next label of any name (or to the end of the animation), looping.
 
 | uGUI | Plays | Without that label |
 |---|---|---|

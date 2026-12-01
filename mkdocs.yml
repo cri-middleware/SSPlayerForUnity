@@ -35,7 +35,7 @@ plugins:
         `SpriteStudioGraphic` on a uGUI Canvas; the pages say which of the two a feature is for.
       sections:
         For Users:
-          - index.md: "What the player is, its key features, the flow from a `.sspj` through `.ssab` to a component in the scene, where to get sample data (Ringo, Particle), and the related repositories."
+          - index.md: "What the player is and the first steps from a `.sspj` to playing it (the SS Importer window, the Hierarchy, Play), where to get sample data (Ringo, Particle), a table of contents, its key features, and the related repositories."
           - setup/install.md: "Adding the package to a project: supported Unity version, render pipelines and platforms, installing from npm (scoped registry) or a tarball, verifying the download with `SHA256SUMS`, why a git URL cannot install it, and the Burst restart dialog."
           - workflow/usage_basic.md: "From a `.sspj` to a first frame: the SS Importer window, placing `SpriteStudioPlayer` (world) or `SpriteStudioGraphic` (Canvas) by drag and drop or Add Component, playing from a script, the Inspector settings of both components (Anime Asset, Animation Name, Auto Play, Loop Count, Speed Scale, Flip X, Offset, Fit, Align), Play in Edit Mode, and mask parts."
           - workflow/usage_asset_pipeline.md: "Importing a `.sspj` with the SS Importer window, Open SSPJ to edit it in SpriteStudio and Reconvert after saving, the fields of the generated `SpriteStudioAnimeAsset`, and keeping the `.ssab` to `.sspj` link in a team (`SpriteStudioSourceMap.json`, Relink SSPJ)."

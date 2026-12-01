@@ -4,6 +4,9 @@
 
 This page describes the shortest path from importing a `.sspj` to playing back an animation. For import details, see [Asset Import and Editor Integration](./usage_asset_pipeline.md); for control via scripting, see [Script Control and Events](./usage_scripting.md).
 
+> [!NOTE]
+> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
+
 ## 1. Import an animation
 
 1. From the Unity menu, open **Window > SpriteStudio > Importer**.
