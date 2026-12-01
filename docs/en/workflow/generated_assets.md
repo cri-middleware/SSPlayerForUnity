@@ -25,7 +25,7 @@ If you are handed a `.sspj` and asked to take it from there in Unity, the first 
 | Added, moved or resized cells, or changed the image size (the `.ssce` changed) | The `.png` **and** the `.ssab` | **Ship both together.** Shipping one alone makes the artwork shift |
 | Edited an animation (`.ssae`) | The corresponding `.ssab` | The bundle containing that `.ssab` |
 | Edited an effect (`.ssee`) or sound settings | The `.ssab` that uses it | The bundle containing that `.ssab` |
-| Added an anime pack | One more `.ssab` | Register the new asset with a bundle / group |
+| Added an animation pack | One more `.ssab` | Register the new asset with a bundle / group |
 | Edited a sequence (`.ssqe`) | The `.ssqb` | Nothing in the game changes today |
 
 ---
@@ -36,8 +36,8 @@ Converting one `.sspj` creates a `<sspj name>/` folder under the output folder (
 
 | File | Produced from | Unity representation | What it holds |
 |---|---|---|---|
-| `<anime pack>.ssab` | One file per `.ssae` | `SpriteStudioAnimeAsset` | Animations (keyframes), part structure, **the cell map (the source rectangle, pivot and original image size on the atlas)**, effect definitions, user data / signals, **the referenced texture names (both the cell map atlases and the replacement textures for texture change)**, sound references |
-| `<sequence pack>.ssqb` | One file per `.ssqe` | `SpriteStudioSequenceAsset` | The animation playback order (sequence). Playback is not yet supported ([Choosing Between SSAB and SSQB](./tips.md#choosing-between-ssab-and-ssqb)) |
+| `<animation pack>.ssab` | One file per `.ssae` | `SpriteStudioAnimeAsset` | Animations (keyframes), part structure, **the cell map (the source rectangle, pivot and original image size on the atlas)**, effect definitions, user data / signals, **the referenced texture names (both the cell map atlases and the replacement textures for texture change)**, sound references |
+| `<sequence pack>.ssqb` | One file per `.ssqe` | `SpriteStudioSequenceAsset` | The animation playback order (sequence). Playback is not yet supported ([SSAB and SSQB](./tips.md#ssab-and-ssqb)) |
 | `<texture>.png` and so on | The images referenced by the `.sspj` | `Texture2D` | The artwork itself (the atlas image) |
 | `<sound>.wav` and so on | The sound files referenced by the `.sspj` | `AudioClip` | The audio that Audio keys play |
 | `<texture>.mat` | Generated automatically on import | `Material` | The shared material used for rendering (shader and texture reference) |
@@ -104,20 +104,34 @@ A `.ssab` can also be shipped as plain bytes, for example renamed to `.bytes` an
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
 
-byte[] bytes = ssabBytes.bytes;
+public class RingoFromBytes : MonoBehaviour
+{
+    [SerializeField] private SpriteStudioPlayer _player;
+    [SerializeField] private TextAsset _ssabBytes; // Ringo.ssab renamed to Ringo.bytes
+    private SpriteStudioAnimeAsset _asset;
 
-// 1. What the .ssab needs: textures, sounds, and the other anime packs its Instance parts play.
-foreach (var dep in SpriteStudioAnimeAssetLoader.GetDependencies(bytes))
-    Debug.Log(dep); // e.g. "Texture: Ringo.png"
+    public void Load(AssetBundle bundle)
+    {
+        byte[] bytes = _ssabBytes.bytes;
 
-// 2. Load those however you like (AssetBundle, Addressables...), then build the asset.
-Texture2D[] textures = bundle.LoadAllAssets<Texture2D>();
-SpriteStudioAnimeAsset asset = SpriteStudioAnimeAssetLoader.Create(bytes, textures);
-player.AnimeAsset = asset;
+        // 1. What the .ssab needs: textures, sounds, and the other animation packs its Instance parts play.
+        foreach (var dep in SpriteStudioAnimeAssetLoader.GetDependencies(bytes))
+            Debug.Log(dep); // e.g. "Texture: Ringo.png"
 
-// 3. When done: destroy the asset, then unload the textures.
-Destroy(asset);
+        // 2. Load those however you like (AssetBundle, Addressables...), then build the asset.
+        Texture2D[] textures = bundle.LoadAllAssets<Texture2D>();
+        _asset = SpriteStudioAnimeAssetLoader.Create(bytes, textures);
+        _player.AnimeAsset = _asset;
+    }
+
+    void OnDestroy()
+    {
+        // 3. When done: destroy the asset, then unload the textures.
+        Destroy(_asset);
+    }
+}
 ```
 
 - **Matching names.** The `.ssab` names each file by its path relative to the `.sspj`. The overload above matches by file name, without the extension and ignoring case: `images/Ringo.png` matches a `Texture2D` named `Ringo`. When file names cannot tell two of the `.ssab`'s names apart (`a/body.png` and `b/body.png`), or two textures given share a name, it throws `ArgumentException`. Pass a function from name to `Texture2D` instead in that case. It is called once per name.
@@ -138,7 +152,7 @@ Destroy(asset);
 | `.mat` | **Not regenerated** if it already exists. A replaced shader or adjusted properties are kept |
 | Texture import settings | The defaults suited to 2D animation (uncompressed, Clamp, mipmaps disabled, and so on) are applied only the first time Unity imports the texture. Settings you change by hand are never overwritten afterwards |
 | Two `.sspj` in **one** import whose file names match | Their output folder is the same, so only the first is converted. The rest are named in the console — rename one, or import them into separate output folders |
-| Images and anime packs removed from the `.sspj` | **Stale files remain** in the output folder. Delete them by hand if they are no longer needed |
+| Images and animation packs removed from the `.sspj` | **Stale files remain** in the output folder. Delete them by hand if they are no longer needed |
 
 ---
 

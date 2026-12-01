@@ -2,7 +2,7 @@
 
 One player can play several animations at once: lay a limp over a walk, nod the head by a tracked value, or slide from idle into an attack instead of cutting. Animations are stacked on **tracks**, and the runtime folds them into one pose. Nothing changes in the `.ssab`; every animation comes from the asset assigned to the player.
 
-Everything on this page is a method of both `SpriteStudioPlayer` and `SpriteStudioGraphic`, with the same names and the same behaviour.
+Everything on this page is a method of both `SpriteStudioPlayer` and `SpriteStudioGraphic`, with the same names and the same behaviour. The samples are members of a `MonoBehaviour` that holds the player in a field, as the first one shows.
 
 ## The track stack
 
@@ -20,7 +20,7 @@ Two numbers adjust a stack, and **which one you reach for matters**:
 | | What it does | Per |
 |---|---|---|
 | **alpha** (`SetTrackAlpha`) | How much of the track lays over what is below. **This is the strength control.** | track |
-| **weight** (`SetSourceWeight`) | The proportions between several animations sharing **one** track | source |
+| **weight** (`SetSourceWeight`) | The proportions between several animations sharing **one** track, each of them a **source** ([Mixing animations on one track](#mixing-animations-on-one-track)) | source |
 
 A source's weight alone does not set strength: when only one animation keys an attribute there is nothing to compare it with, so the attribute takes that animation's value however small its weight. Use `weight` only to mix animations on one track, and `alpha` for everything else.
 
@@ -32,19 +32,21 @@ Track 0 carries the **structure**: cells, part colour, shaders, flips, hide, dra
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
 
-[SerializeField] SpriteStudioPlayer _player;
-
-void Start()
+public class RingoBlend : MonoBehaviour
 {
-    _player.SetAnimation("idle");               // track 0
-    _player.SetTrackAnimation(1, "look_around");
-    _player.SetTrackAlpha(1, 0.4f);             // 40 %
-    _player.Play();
+    [SerializeField] private SpriteStudioPlayer _player;
+
+    void Start()
+    {
+        _player.SetAnimation("wait1");               // track 0
+        _player.SetTrackAnimation(1, "look_around"); // an overlay of your own that keys only the head
+        _player.SetTrackAlpha(1, 0.4f);              // 40 %
+        _player.Play();
+    }
 }
 ```
-
-Set **Animation Name** to the track 0 animation in the Inspector: the player's own start selects it, and if that runs after your `Start()` with another name, it switches track 0 and folds the overlays.
 
 Laying an animation (`SetTrackAnimation`, `Crossfade`, `AddTrackSource`) creates a track that does not exist yet: laying on track 3 creates tracks 1 and 2 empty. `SetTrackAlpha`, `SetTrackBlend` and `FadeTrack` do not create one and return `false` for a track that does not exist, so lay the animation first. `alpha` is not clamped to 0–1; above 1 it extrapolates.
 
@@ -53,13 +55,20 @@ Laying an animation (`SetTrackAnimation`, `Crossfade`, `AddTrackSource`) creates
 A `SpriteStudioTrackBlend.Additive` track adds its offset **from the setup pose** instead of pulling toward its own pose, so what is below keeps showing through. It suits an axis driven by a value — author the axis so that its middle frame is the setup pose, then scrub it:
 
 ```csharp
-_player.SetTrackAnimation(1, "lean");
-_player.SetTrackBlend(1, SpriteStudioTrackBlend.Additive);
-_player.SetTrackSpeed(1, 0f);                   // driven by hand, not by the clock
+private float _yaw;                              // -1 to 1, set by your game
+
+void Start()
+{
+    _player.SetAnimation("wait1");
+    _player.SetTrackAnimation(1, "lean");
+    _player.SetTrackBlend(1, SpriteStudioTrackBlend.Additive);
+    _player.SetTrackSpeed(1, 0f);                // driven by hand, not by the clock
+    _player.Play();
+}
 
 void Update()
 {
-    _player.SetTrackFrame(1, 30f + _yaw * 30f);
+    _player.SetTrackFrame(1, 30f + _yaw * 30f);  // frames 0-60, the setup pose at 30
 }
 ```
 
@@ -82,10 +91,11 @@ _player.Crossfade(0, "run", 0.3f);
 
 `GetTrackFadeProgress(track)` reads 0 to 1 during a fade and **-1** when the track is not fading.
 
-`FadeTrack()` is the other fade: it changes how much a track counts, not what it plays. Fading track 0 to 0 settles the character onto the setup pose:
+`FadeTrack()` is the other fade: it changes how much a track counts, not what it plays. Fading an overlay to 0 takes it out of the pose, and fading track 0 to 0 settles the character onto the setup pose:
 
 ```csharp
 _player.FadeTrack(1, 0f, 0.2f);                 // fade the overlay out over 0.2 s
+_player.FadeTrack(0, 0f, 0.2f);                 // or settle the character onto the setup pose
 ```
 
 A track has a single fade: `FadeTrack()` on a track that is crossfading replaces the crossfade, as `CancelTrackFade()` would. Alpha belongs to the track and is not reset when another animation is laid on it, so after fading an overlay out, call `SetTrackAlpha(track, 1f)` before laying the next one.
@@ -106,20 +116,28 @@ The incoming animation takes track 0 over **when the fade begins**, not when it 
 To blend by proportion — a walk and a run by the character's speed — put both on one track and set their weights:
 
 ```csharp
-_player.SetAnimation("walk");
-int walk = _player.GetTrackMainSource(0);
-int run = _player.AddTrackSource(0, "run", 0f);
+private float _speedRatio;                       // 0 walking to 1 running, set by your game
+private int _walk;
+private int _run;
+
+void Start()
+{
+    _player.SetAnimation("walk");
+    _player.Play();
+    _walk = _player.GetTrackMainSource(0);
+    _run = _player.AddTrackSource(0, "run", 0f);
+}
 
 void Update()
 {
-    _player.SetSourceWeight(walk, 1f - _speedRatio);
-    _player.SetSourceWeight(run, _speedRatio);
+    _player.SetSourceWeight(_walk, 1f - _speedRatio);
+    _player.SetSourceWeight(_run, _speedRatio);
 }
 ```
 
 Each animation on a track is a **source**, named by an integer handle (`-1` for none; `0` is a valid handle). A handle stays valid until its source is released — a crossfade completing, `SetTrackAnimation()` on its track (which releases every source on the track, those added with `AddTrackSource()` included), `ClearTrack()`, or `SetAnimation()` to another animation — and is then reused, so do not keep one past its source. Weights are ratios: `(0.7, 0.3)` and `(7, 3)` mix the same. Sources of different lengths do not stay in phase. To start one in step with track 0, set `SpriteStudioTrackSync.Start` on the track before `AddTrackSource()` (next section); it aligns once, so a walk and a run of different lengths still drift apart afterwards.
 
-## Starting in phase (`trackSync`)
+## Starting in phase (`SetTrackSync`)
 
 An animation laid on a track starts from the head of its section. Laid over a walk half-way through its stride, a run puts its feet somewhere else. Set the track to `SpriteStudioTrackSync.Start` **before** laying, and what is laid next starts at the **phase** track 0's animation stands at — how far through its section it is, as a proportion — so animations of different lengths line up:
 
@@ -160,11 +178,14 @@ _player.SetTrackPlaybackDirection(1,
     SpriteStudioPlaybackStyle.PingPong);
 ```
 
-The **loop count** is the animation's instead: an animation laid on a track loops without end, so state the count after laying it. A track that has played its count out holds its last frame and stays mixed in until you fade or clear it:
+On the tracks above 0, the **loop count** is the animation's instead: an animation laid on such a track loops without end, so state the count after laying it. A track that has played its count out holds its last frame and stays mixed in until you fade or clear it:
 
 ```csharp
-_player.SetTrackAnimation(2, "hit_react");
-_player.SetTrackLoopCount(2, 1);                // once, then hold the last frame
+void ReactToHit()
+{
+    _player.SetTrackAnimation(2, "hit_react");
+    _player.SetTrackLoopCount(2, 1);            // once, then hold the last frame
+}
 
 void Update()
 {
@@ -201,7 +222,7 @@ The **outgoing** threshold is the track's setting and stays set. Its default, `+
 
 ## Timeline
 
-While a Timeline drives the player, the clip decides track 0: it seeks the player rather than advancing it, so fades and overlays do not move, and, under a SpriteStudio Track clip, a switch of track 0 made from a script is undone at the clip's next evaluation. Use motion blending from scripts on a player the Timeline is not driving.
+While a Timeline drives the player, the clip decides track 0: it seeks the player rather than advancing it, so fades and overlays do not move, and, under a **Sprite Studio Track** clip, a switch of track 0 made from a script is undone at the clip's next evaluation. Use motion blending from scripts on a player the Timeline is not driving.
 
 ## Limits
 

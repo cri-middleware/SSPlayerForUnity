@@ -13,7 +13,7 @@ This page describes the shortest path from importing a `.sspj` to playing back a
 2. Set the **Output Folder** (the default is `Assets/ssab_generated`).
 3. Drag and drop the `.sspj` file you created in SpriteStudio onto the window's drop area.
 
-When conversion completes, the output folder holds `<sspj name>/`. The `.ssab` in it with the SpriteStudio icon (for example `Ringo.ssab`) is the `SpriteStudioAnimeAsset`, a ScriptableObject that embeds the `.ssab`: that file is what you place next.
+When conversion completes, the output folder holds `<sspj name>/`. In it, each `.ssae` (animation pack) of the project has become a `.ssab` with the SpriteStudio icon: a `SpriteStudioAnimeAsset`, the ScriptableObject you place next. Ringo gives two, `Ringo.ssab` with the character's animations and `Ringo_tyu.ssab`; the Project window shows them without the extension.
 
 > [!TIP]
 > If you do not have a `.sspj` yet and just want to try this out, the [official SpriteStudio sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is (that page is only available in Japanese; the downloads themselves are language-neutral). [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects. Drop the downloaded `.sspj` in exactly as described above.
@@ -91,6 +91,8 @@ public class Sample : MonoBehaviour
     }
 }
 ```
+
+Add it to a GameObject in the scene and drag the player into its **Player** field. `walk` is one of Ringo's animations: **Animation Name** lists the names in your own asset.
 
 Giving the component an asset from a script, adding the component from a script, and holding or stopping playback are on [Playing from a Script](./script_playback.md).
 

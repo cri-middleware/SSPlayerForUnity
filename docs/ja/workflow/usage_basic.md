@@ -13,7 +13,7 @@
 2. **Output Folder**（出力先）を設定します（既定は `Assets/ssab_generated`）。
 3. SpriteStudio で作成した `.sspj` ファイルを、ウィンドウのドロップ領域へドラッグ＆ドロップします。
 
-変換が完了すると、出力先に `<sspj の名前>/` ができます。その中の SpriteStudio のアイコンが付いた `.ssab`（例: `Ringo.ssab`）が `SpriteStudioAnimeAsset`（`.ssab` を内包した ScriptableObject）で、次に配置するのはこのファイルです。
+変換が完了すると、出力先に `<sspj の名前>/` ができます。その中では、プロジェクトの `.ssae`（アニメーションパック）が 1 本ずつ、SpriteStudio のアイコンが付いた `.ssab` になっています。これが `SpriteStudioAnimeAsset`（ScriptableObject）で、次に配置するものです。Ringo からは、キャラクターのアニメーションが入った `Ringo.ssab` と `Ringo_tyu.ssab` の 2 つができます。Project ウィンドウでは拡張子なしで表示されます。
 
 > [!TIP]
 > 手元に `.sspj` がまだ無い状態で試したい場合は、[SpriteStudio 公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo)、エフェクトを含むものなら [パーティクル](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) が手頃です。ダウンロードした `.sspj` を、上と同じ手順でドロップしてください。
@@ -91,6 +91,8 @@ public class Sample : MonoBehaviour
     }
 }
 ```
+
+シーンの GameObject に追加し、その **Player** フィールドへプレイヤーをドラッグします。`walk` は Ringo のアニメーションの 1 つです。自分のアセットのアニメーション名は **Animation Name** に並びます。
 
 スクリプトからアセットを渡す方法、スクリプトでコンポーネントを追加する方法、一時停止・停止は [スクリプトから再生する](./script_playback.md) にあります。
 

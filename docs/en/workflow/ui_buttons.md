@@ -18,6 +18,10 @@ The three components live in an assembly of their own, `SpriteStudio.UI`, in the
 
 While the game runs, the button plays the graphic: it selects the animation, sets the section, and plays and stops it. Leave the graphic's playback to the button; the button turns the graphic's **Auto Play** off when it wakes. In edit mode the graphic shows its usual preview.
 
+Each state plays a section the animation marks with a label, as the next section describes. An animation without those labels, such as the sample data's Ringo, plays as a whole in every state, so the button looks the same whatever happens to it. Add the labels in SpriteStudio, or map the states to animations the asset already has with [State Clips](#using-animations-you-already-have).
+
+The button's animation runs on scaled time, like every player, so on a pause menu that sets `Time.timeScale` to `0` it holds still ([Limitations](../limitations.md#scripting-api)).
+
 ## Authoring the states
 
 In one animation, put a [label](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after each state: `normal`, `hover`, `pressed`, `disabled`, `focused` — lower case, matched exactly. A state plays from its label to the frame before the next label of any name (or to the end of the animation), looping.
@@ -51,14 +55,25 @@ A press goes to `pressed` before the other `selected_` labels: it lasts only whi
 
 ```csharp
 using SpriteStudio.UI;
+using UnityEngine;
 
-_button.StateClips = new[]
+public class MenuButton : MonoBehaviour
 {
-    new SpriteStudioUiClip(SpriteStudioUiState.Normal, false, "idle", ""),   // the whole animation
-    new SpriteStudioUiClip(SpriteStudioUiState.Hover, false, "", "over"),    // a label of the animation
-    new SpriteStudioUiClip(SpriteStudioUiState.Pressed, false, "push", "down"), // a label of another one
-};
+    [SerializeField] private SpriteStudioButton _button; // or a SpriteStudioToggle
+
+    void Start()
+    {
+        _button.StateClips = new[]
+        {
+            new SpriteStudioUiClip(SpriteStudioUiState.Normal, false, "idle", ""),      // the whole animation
+            new SpriteStudioUiClip(SpriteStudioUiState.Hover, false, "", "over"),       // a label of the animation
+            new SpriteStudioUiClip(SpriteStudioUiState.Pressed, false, "push", "down"), // a label of another one
+        };
+    }
+}
 ```
+
+The names stand for animations and labels of your own asset.
 
 A section a clip names runs to the frame before the next label too. A clip naming an animation or a label the asset does not have is reported once in the Console, and the state plays as if it had no clip. The graphic's **Fit** stays on the canvas of the animation the labels are read from, so a clip that plays an animation with a bigger canvas does not shrink the artwork.
 

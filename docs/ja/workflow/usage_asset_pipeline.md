@@ -19,7 +19,7 @@ Unity 上で再生・制御可能な専用の最適化バイナリ（**`.ssab`**
 2. 出力先（**Output Folder**、デフォルトは `Assets/ssab_generated`）を確認します。
 3. エクスプローラーや Finder から、目的の **`.sspj` ファイルを SS Importer ウィンドウへドラッグ＆ドロップ** します（ドラッグ中は中ほどの枠が光ります）。
 
-これだけでコンバート処理が走り、指定した出力先に `SpriteStudioAnimeAsset`（`.ssab` を内包した ScriptableObject）が生成されます。生成先は `Assets/ssab_generated/<sspj名>/` で、ドラッグするのは `.ssab`（SpriteStudio のアイコンのファイル。例: `Ringo.ssab`）です。生成されたアセットを Hierarchy ウィンドウや Scene ビューへドラッグ＆ドロップして、`SpriteStudioPlayer` / `SpriteStudioGraphic` を配置しましょう（詳細は [基本的な使い方](./usage_basic.md) を参照）。
+これだけでコンバート処理が走り、指定した出力先に、プロジェクトの `.ssae` 1 本につき 1 つの `SpriteStudioAnimeAsset`（`.ssab` を内包した ScriptableObject）が生成されます。生成先は `Assets/ssab_generated/<sspj名>/` で、ドラッグするのは `.ssab`（SpriteStudio のアイコンのファイル。例: `Ringo.ssab`）です。生成されたアセットを Hierarchy ウィンドウや Scene ビューへドラッグ＆ドロップして、`SpriteStudioPlayer` / `SpriteStudioGraphic` を配置しましょう（詳細は [基本的な使い方](./usage_basic.md) を参照）。
 
 > [!TIP]
 > 
@@ -35,7 +35,7 @@ Unity 上で再生・制御可能な専用の最適化バイナリ（**`.ssab`**
 
 ## 2. Unity から SpriteStudio を直接開く
 
-Unity で作業中に「もう少しアニメーションを微調整したい」と思った場合、わざわざ SpriteStudio を別で立ち上げてプロジェクトを探す必要はありません。
+Unity で作業中に「もう少しアニメーションを微調整したい」と思った場合、わざわざ SpriteStudio を別で立ち上げてプロジェクトを探す必要はありません。ただし、そのマシンに SpriteStudio がインストールされている必要があります（[制限事項とチーム開発時の注意点](#制限事項とチーム開発時の注意点) を参照）。
 
 1. プロジェクトウィンドウで、編集したい **`SpriteStudioAnimeAsset` を選択**します。
 2. インスペクタの **Imported Object** の中で、**「Source SSPJ」** に元となった `.sspj` のパスが表示されます。
@@ -86,6 +86,7 @@ SpriteStudio 側でアニメーションを修正して保存したら、Unity �
 | **Textures** | 参照テクスチャ |
 | **External References** | Instance パーツが参照する外部アニメーション（別パックの `SpriteStudioAnimeAsset`） |
 | **Materials** | 描画に使うベースマテリアル群 |
+| **Override Shader** | 実行時に作るマテリアルが使うシェーダ。空なら `SpriteStudio/Default`。インポーターの **Override Shader** で設定します（[生成アセットの構成と AssetBundle](./generated_assets.md#mat-を含まないバンドル)） |
 | **Animation Names** | このアセットに含まれるアニメーション名の一覧 |
 | **Sounds** | Audio イベントが参照する `AudioClip` |
 

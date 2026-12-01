@@ -4,13 +4,21 @@
 
 再生が始まった `SpriteStudioPlayer` / `SpriteStudioGraphic` に C# スクリプトからできることを解説します。イベントの受け取り（C# event、またはインスペクタで配線する `UnityEvent`）、パーツへの追従、クリックがどのパーツに当たったかの判定、パーツオーバーライド、テクスチャの差し替え、Timeline からの駆動です。コンポーネントにアセットを渡して再生を始める方法と再生の制御は [スクリプトから再生する](./script_playback.md) にあります。
 
-本ページのコードは、`SpriteStudioPlayer` 専用と記した箇所（パーツトラッキング、Timeline）を除き、どちらのコンポーネントでもそのまま使えます。
-
-名前空間は `SpriteStudio.Runtime` です。
+サンプルは、コンポーネントをフィールドに持つ `MonoBehaviour` のメンバーです。
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
+
+public class RingoScript : MonoBehaviour
+{
+    [SerializeField] private SpriteStudioPlayer _player;
+
+    // 本ページのサンプルはここに書く
+}
 ```
+
+フィールドを `SpriteStudioGraphic` として宣言しても、`SpriteStudioPlayer` 専用と記した箇所（パーツトラッキング、Timeline）を除き、そのまま使えます。
 
 ## イベント通知
 
@@ -111,7 +119,7 @@ struct SpriteStudioAudio
 
 ### 実装例: アニメーションの連続再生
 
-「攻撃」アニメーションが終了したら、自動的に「待機」アニメーションへ遷移させる実装例です。
+攻撃のアニメーション `attack1` が終了したら、自動的に待機のアニメーション `wait1` へ戻す実装例です。
 
 `LoopCount` はアニメーションではなくコンポーネントの設定で、次にセットするどのアニメーションにも適用されます。既定の `-1` は終了しないため、1 回きりのアニメーションの前に有限の回数を指定し、続くアニメーションの前に `-1` へ戻してください。
 
@@ -129,17 +137,17 @@ void OnDisable()
 void PlayAttack()
 {
     _player.LoopCount = 1;      // 有限回にして OnAnimationFinished が発火するようにする
-    _player.SetAnimation("attack");
+    _player.SetAnimation("attack1");
     _player.Play();
 }
 
 void HandleFinished()
 {
     // 攻撃が終わったら待機状態に戻る
-    if (_player.CurrentAnimation == "attack")
+    if (_player.CurrentAnimation == "attack1")
     {
-        _player.LoopCount = -1; // LoopCount は引き継がれるので、待機はループさせる
-        _player.SetAnimation("idle");
+        _player.LoopCount = -1; // LoopCount は引き継がれるので、wait1 はループさせる
+        _player.SetAnimation("wait1");
         _player.Play();
     }
 }
@@ -153,17 +161,19 @@ void HandleFinished()
 SpriteStudio 上で設定した UserData（足音の再生、攻撃判定の発生など）を受け取り、ゲーム側で処理を行う実装例です。
 
 ```csharp
+[SerializeField] private AudioSource _footsteps;
+
 void HandleUserData(SpriteStudioUserData data)
 {
     // 例: 文字列を判定して処理を分岐
     if (data.HasString && data.StringValue == "play_footstep")
     {
-        _audioSource.Play();
+        _footsteps.Play();
     }
     else if (data.HasString && data.StringValue == "attack_hit")
     {
         // 整数値でダメージ量などを渡す例
-        if (data.HasInt) SpawnHitbox(data.IntValue);
+        if (data.HasInt) SpawnHitbox(data.IntValue); // 自前のメソッド
     }
 }
 ```
@@ -192,20 +202,27 @@ void HandleUserData(SpriteStudioUserData data)
 
 ### スクリプトからの登録
 
-インスペクタを使わず、実行時に登録・解除することもできます。
+インスペクタを使わず、実行時に登録・解除することもできます。`hand_R` と `effect_root` は、自分のアニメーションのパーツ名に置き換えてください。名前は `GetPartNames()` で一覧できます。
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+[SerializeField] private Transform _weapon;
+[SerializeField] private Transform _effect;
 
-// 実行時に登録（既定は位置と回転のみ追従）
-player.RegisterPartTracker("hand_R", weapon.transform);
+void Start()
+{
+    // 実行時に登録（既定は位置と回転のみ追従）
+    _player.RegisterPartTracker("hand_R", _weapon);
 
-// 継承スケールも反映し、hide のフレームではターゲットを非アクティブにする
-player.RegisterPartTracker("effect_root", effect.transform,
-    driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+    // 継承スケールも反映し、hide のフレームではターゲットを非アクティブにする
+    _player.RegisterPartTracker("effect_root", _effect,
+        driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+}
 
-// 解除（その Transform を対象とするエントリをすべて削除）
-player.UnregisterPartTracker(weapon.transform);
+void DropWeapon()
+{
+    // 解除（その Transform を対象とするエントリをすべて削除）
+    _player.UnregisterPartTracker(_weapon);
+}
 ```
 
 | メソッド | 説明 |
@@ -213,6 +230,7 @@ player.UnregisterPartTracker(weapon.transform);
 | `RegisterPartTracker(partName, target, driveScale, onHide, drivePosition, driveRotation)` | トラッカーを追加し、作成されたエントリを返す（末尾 4 つは省略可。`drivePosition` / `driveRotation` は既定 ON、`driveScale` は既定 OFF） |
 | `UnregisterPartTracker(target)` | その `Transform` を対象とするエントリをすべて削除し、削除件数を返す |
 | `TryGetPartHidden(partName, out bool hidden)` | そのパーツが現在フレームで hide かを取得。パーツが不明なら `false` を返す |
+| `TryGetPartSkinnedMesh(partName, out bool isSkinnedMesh)` | そのパーツが、トラッカーで追従できないボーンスキンのメッシュパーツかを取得（上の注記を参照）。パーツが不明なら `false` を返す |
 | `TryGetPartTransform(partName, out Matrix4x4 matrix)` | そのパーツの現在フレームの変換行列（プレイヤーローカル、`1 / PixelsPerUnit`・`FlipX` / `FlipY`・`Offset` 適用済み）を取得 |
 
 > `Transform` を常時追従させるまでもなく「その瞬間のパーツ位置だけ知りたい」場合（弾の発射位置を取るなど）は、トラッカーを登録せず `TryGetPartTransform()` を直接呼ぶ方が簡潔です。
@@ -287,27 +305,30 @@ public class PartClick : MonoBehaviour, IPointerClickHandler
 }
 ```
 
-`SpriteStudioPlayer` では、先に `transform.InverseTransformPoint` でワールド座標をプレイヤーのローカル空間に変えてください。
+スクリプトは `SpriteStudioGraphic` の GameObject か、その親に付けます。uGUI はクリックをポインタの下のオブジェクトに渡し、そこから親へたどるためです。`SpriteStudioPlayer` では、先に `transform.InverseTransformPoint` でワールド座標をプレイヤーのローカル空間に変えてください。
 
 ## パーツオーバーライド（パーツカラー / セル / 表示指定）
 
 パーツ単位のランタイムオーバーライドは、「このパーツを**今**この色に / このセルに / 非表示に」とスクリプトから指示する機能です。オーバーライドはキーフレームやアニメーションのブレンドよりも優先されるので、アニメーションと取り合いになりません。`SpriteStudioPlayer` / `SpriteStudioGraphic` の両方で使えます。
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void OverrideBody()
+{
+    // パーツを赤く着色（乗算）。通常（画像）パーツに適用されます。
+    _player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
 
-// パーツを赤く着色（乗算）。通常（画像）パーツに適用されます。
-player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
+    // 別のセルを描画させる（セルマップ名は ".ssce" を付けずに指定）。
+    _player.SetPartCellOverride("body", "Ringo", "effect3");
 
-// 別のセルを描画させる（セルマップ名は ".ssce" を付けずに指定）。
-player.SetPartCellOverride("body", "Ringo", "effect3");
+    // パーツを強制非表示にする（子孫にもカスケード）。
+    _player.SetPartVisibilityOverride("body", hide: true, cascade: true);
+}
 
-// パーツを強制非表示にする（子孫にもカスケード）。
-player.SetPartVisibilityOverride("body", hide: true, cascade: true);
-
-// 解除
-player.ClearPartColorOverride("body");
-player.ClearAllPartOverrides();
+void RevertBody()
+{
+    _player.ClearPartColorOverride("body");
+    _player.ClearAllPartOverrides();
+}
 ```
 
 | メソッド | 説明 |
@@ -349,15 +370,19 @@ player.ClearAllPartOverrides();
 ### 実装例: 衣装の着せ替え
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void WearSailorUniform()
+{
+    // セルマップ名は SpriteStudio の定義名。差し替え可能な名前は GetReplaceableTextureNames() で取得できます。
+    // インスペクタの "Cellmap Texture Overrides" には、同じ名前を文字列で入力します。
+    var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // 差し替え先（元と同じサイズ・アトラス構成を推奨）
+    _player.SetCellmapTexture("Clothes 1", sailorUniform);
+}
 
-// セルマップ名は SpriteStudio の定義名。差し替え可能な名前は GetReplaceableTextureNames() で取得できます。
-// インスペクタの "Cellmap Texture Overrides" には、同じ名前を文字列で入力します。
-var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // 差し替え先（元と同じサイズ・アトラス構成を推奨）
-player.SetCellmapTexture("Clothes 1", sailorUniform);
-
-// 元のテクスチャに戻す（null を渡す）。
-player.SetCellmapTexture("Clothes 1", null);
+void RestoreOutfit()
+{
+    // 元のテクスチャに戻す（null を渡す）。
+    _player.SetCellmapTexture("Clothes 1", null);
+}
 ```
 
 衣装ごとにアセットを用意する必要がなく、1 つのアニメーションでテクスチャだけを差し替える効率的なアバターシステムを構築できます。

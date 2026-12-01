@@ -4,11 +4,12 @@
 
 インスペクターで **Anime Asset** と **Animation Name** を設定した `SpriteStudioPlayer` / `SpriteStudioGraphic` は、**Auto Play** が既定でオンなので、Play モードに入ると自動で再生されます。何をいつ再生するかをスクリプトで決めるときは、コンポーネントにアセットを渡し、アニメーションを選び、一時停止・再開・停止します。
 
-本ページの API は両コンポーネント共通なので、`SpriteStudioPlayer` 専用と記した箇所を除き、コードはどちらでもそのまま使えます。名前空間は `SpriteStudio.Runtime` です。
+本ページの API は両コンポーネント共通なので、`SpriteStudioPlayer` 専用と記した箇所を除き、コードはどちらでもそのまま使えます。名前空間は `SpriteStudio.Runtime` で、同じ名前のアセンブリに入っています。独自のアセンブリ（`.asmdef`）のスクリプトからは、このアセンブリを参照します。
 
 ## 読み込んで再生する
 
 ```csharp
+using System.Collections;
 using SpriteStudio.Runtime;
 using UnityEngine;
 
@@ -26,11 +27,13 @@ public class RingoController : MonoBehaviour
 }
 ```
 
-- **アセット。** インポートしたアセット（SpriteStudio のアイコンが付いた `Ringo.ssab`）を Project ウィンドウからインスペクターのフィールドへドラッグします。普通のアセットなので、`Resources` フォルダからの `Resources.Load<SpriteStudioAnimeAsset>()`、AssetBundle、Addressables でも読み込めます。一緒に付いてくるものは [生成アセットの構成と AssetBundle](./generated_assets.md) を参照してください。
+以降のサンプルも `RingoController` の中に書きます。
+
+- **アセット。** インポートしたアセット（SpriteStudio のアイコンが付いた `Ringo.ssab`）を Project ウィンドウからインスペクターのフィールドへドラッグします。普通のアセットなので、`Resources` フォルダからの `Resources.Load<SpriteStudioAnimeAsset>(path)`、AssetBundle、Addressables でも読み込めます。一緒に付いてくるものは [生成アセットの構成と AssetBundle](./generated_assets.md) を参照してください。
 - **アニメーション名。** `AnimationNames` がアセットに入っているアニメーションを返します。**Animation Name** に並ぶものと同じです。
 - **`SetAnimation()` のあとに `Play()`。** `SetAnimation()` はアニメーションをセットアップして**先頭フレームで待機**し、`Play()` で再生が始まります。すでにセットアップ済みのアニメーションを指定した場合は何も起こりません。再生ヘッド・再生状態・再生区間・ループ回数はそのままなので、ステートマシンから毎フレーム `SetAnimation(state.clip)` を呼んでも問題ありません。最初からやり直すには `Play()` を呼びます。
 - **ループ。** `LoopCount` の既定値は `-1` なので、止めるまでループします。1 回だけ再生するには、`Play()` の前に `LoopCount = 1` を設定します。
-- **別のアセット。** 古いアセットについてランタイムが保持していたもの（パーツオーバーライド・トラック・区間）は引き継がれません。同じフレームでスクリプトがアニメーションを選ばなければ、次のフレームで、再度有効にしたときと同じように **Animation Name** を開始します。
+- **別のアセット。** 古いアセットについてランタイムが保持していたもの（[パーツオーバーライド](./usage_scripting.md#パーツオーバーライドパーツカラー--セル--表示指定)、アニメーションに重ねた[トラック](./motion_blending.md)、絞り込んだ[区間](#例-シークと区間再生)）は引き継がれません。同じフレームでスクリプトがアニメーションを選ばなければ、次のフレームで、再度有効にしたときと同じように **Animation Name** を開始します。
 
 設定した再生パラメータはアニメーションの切り替えを跨いで保持されます。`SpeedScale` / `FrameSkipEnabled` / フレームレート上書き / `PlaybackDirection`・`PlaybackStyle` はいずれもクリップではなく再生そのものを記述するものなのでランタイムが保持し、`LoopCount` は遷移ごとの指定なのでコンポーネントが再適用します。リセットされるのは再生ヘッド（先頭フレームで待機）と再生区間で、区間のフレーム番号は別のアニメーションに対して意味を持たないためです。
 
@@ -67,10 +70,11 @@ Flip X・Flip Y・Offset が変えるのはそのプレイヤーが描くもの�
 
 ```csharp
 // ぶら下がっているものを乱さずに、進行方向を向く
+// （_velocity はキャラクタ自身の速度）
 _player.FlipX = _velocity.x < 0f;
 ```
 
-登録済みのパーツトラッカーは反転後の姿勢に追従するので、パーツに固定したオブジェクトは反転しても外れません。ただし鏡像は回転ではないため、反転そのものが対象に伝わるのは対象の `driveScale` が
+[パーツトラッカー](./usage_scripting.md#パーツトラッキング指定パーツへの追従)（`Transform` をパーツに追従させる機能）は反転後の姿勢に追従するので、パーツに固定したオブジェクトは反転しても外れません。ただし鏡像は回転ではないため、反転そのものが対象に伝わるのは対象の `driveScale` が
 ON のとき（負のスケールとして届きます）だけです。位置はどちらの場合も正確ですが、向きには制約があります（[「反転が絡むときの制約」](./usage_scripting.md#反転が絡むときの制約)を参照）。
 
 `SpriteStudioGraphic`（uGUI）にはこれらはありません。大きさと位置は `RectTransform` と **Fit**・**Align** で決まります。
@@ -123,6 +127,7 @@ SpriteStudioGraphic SpawnRingoOnCanvas(Canvas canvas)
 | `IsPlaying` | `bool`（読取） | 再生セッションが有効か（一時停止中でも `true`） |
 | `IsPausing` | `bool`（読取） | 一時停止中か |
 | `IsFinished` | `bool`（読取） | 設定したループを全て再生し終えたか。パルスではなく**状態**で、完了時に latch され次の `Play()` か別のアニメーションへの切り替えまで保持されます。そのため終わるのを待てます（[再生し終わったら処理をする](#再生し終わったら処理をする)）。`LoopCount` が無限のときは立たず、**`Stop()` でも立ちません** —— 命令された停止は完了ではないからで、そこが `!IsPlaying` との違いです |
+| `JustLooped` | `bool`（読取） | 直前の更新でループの境界を越えたか。**パルス**で、越えたフレームの中でだけ `true`。ポーリングせずに受け取るには `OnAnimationLooped` |
 | `IsPlayingForward` | `bool`（読取） | 再生ヘッドが**実際に**進んでいる向き。`PlaybackDirection` は設定した向きに過ぎず、`PlaybackStyle.PingPong` の戻りの脚では `PlaybackDirection` が `Forward` のままでもこれは `false` になります。**音声はこれでゲートしてください**（SpriteStudio に逆再生音声は無いため、後ろ向きの脚で跨いだキーは鳴らすべきものではありません） |
 | `FrameNo` | `float` | 現在フレーム。`set` で任意フレームへシーク（小数可） |
 | `TotalFrames` | `int`（読取） | 再生中の区間のフレーム数（両端を含む）。`SetAnimationSection` で区間を設定していればその区間（未ロード時 `0`） |

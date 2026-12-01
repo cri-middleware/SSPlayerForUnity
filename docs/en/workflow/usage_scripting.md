@@ -4,13 +4,21 @@
 
 This page covers what a C# script does with `SpriteStudioPlayer` / `SpriteStudioGraphic` once playback runs: receiving events, as C# events or as `UnityEvent`s wired in the Inspector, following a part, testing a click against the parts, overriding parts, replacing textures, and driving a player from Timeline. Giving a component an asset, starting playback and controlling it are on [Playing from a Script](./script_playback.md).
 
-The code on this page works as-is on either component, except where a section says it is `SpriteStudioPlayer` only (Part Tracking, Timeline).
-
-The namespace is `SpriteStudio.Runtime`.
+The samples are members of a `MonoBehaviour` that holds the component in a field:
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
+
+public class RingoScript : MonoBehaviour
+{
+    [SerializeField] private SpriteStudioPlayer _player;
+
+    // the samples on this page go here
+}
 ```
+
+They work as-is with the field declared as a `SpriteStudioGraphic`, except where a section says it is `SpriteStudioPlayer` only (Part Tracking, Timeline).
 
 ## Event Notifications
 
@@ -114,7 +122,7 @@ struct SpriteStudioAudio
 
 ### Implementation Example: Continuous Animation Playback
 
-An implementation example that automatically transitions to the "idle" animation when the "attack" animation finishes.
+An implementation example that automatically goes back to the idle animation, `wait1`, when the `attack1` animation finishes.
 
 `LoopCount` belongs to the component, not to an animation: it is applied to whatever animation you set next. The default `-1` never finishes, so give the one-shot animation a finite count first and put `-1` back for the one that follows.
 
@@ -132,17 +140,17 @@ void OnDisable()
 void PlayAttack()
 {
     _player.LoopCount = 1;      // finite, so OnAnimationFinished can fire
-    _player.SetAnimation("attack");
+    _player.SetAnimation("attack1");
     _player.Play();
 }
 
 void HandleFinished()
 {
     // Return to the idle state when the attack finishes
-    if (_player.CurrentAnimation == "attack")
+    if (_player.CurrentAnimation == "attack1")
     {
-        _player.LoopCount = -1; // LoopCount carries over: let idle loop
-        _player.SetAnimation("idle");
+        _player.LoopCount = -1; // LoopCount carries over: let wait1 loop
+        _player.SetAnimation("wait1");
         _player.Play();
     }
 }
@@ -156,17 +164,19 @@ void HandleFinished()
 An implementation example that receives UserData set in SpriteStudio (playing footsteps, triggering attack hit detection, etc.) and processes it on the game side.
 
 ```csharp
+[SerializeField] private AudioSource _footsteps;
+
 void HandleUserData(SpriteStudioUserData data)
 {
     // Example: branch processing based on a string
     if (data.HasString && data.StringValue == "play_footstep")
     {
-        _audioSource.Play();
+        _footsteps.Play();
     }
     else if (data.HasString && data.StringValue == "attack_hit")
     {
         // Example of passing damage amount, etc. as an integer value
-        if (data.HasInt) SpawnHitbox(data.IntValue);
+        if (data.HasInt) SpawnHitbox(data.IntValue); // a method of your own
     }
 }
 ```
@@ -195,20 +205,27 @@ Configure it by adding entries to the **Part Trackers** list of `SpriteStudioPla
 
 ### Registering from a Script
 
-Trackers can also be registered and removed at runtime instead of through the inspector.
+Trackers can also be registered and removed at runtime instead of through the inspector. `hand_R` and `effect_root` stand for parts of your own animation; `GetPartNames()` lists the names.
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+[SerializeField] private Transform _weapon;
+[SerializeField] private Transform _effect;
 
-// Register at runtime (position and rotation only, by default)
-player.RegisterPartTracker("hand_R", weapon.transform);
+void Start()
+{
+    // Register at runtime (position and rotation only, by default)
+    _player.RegisterPartTracker("hand_R", _weapon);
 
-// Also reflect inherited scale, and deactivate the target on hidden frames
-player.RegisterPartTracker("effect_root", effect.transform,
-    driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+    // Also reflect inherited scale, and deactivate the target on hidden frames
+    _player.RegisterPartTracker("effect_root", _effect,
+        driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+}
 
-// Remove (deletes every entry targeting that Transform)
-player.UnregisterPartTracker(weapon.transform);
+void DropWeapon()
+{
+    // Remove (deletes every entry targeting that Transform)
+    _player.UnregisterPartTracker(_weapon);
+}
 ```
 
 | Method | Description |
@@ -216,6 +233,7 @@ player.UnregisterPartTracker(weapon.transform);
 | `RegisterPartTracker(partName, target, driveScale, onHide, drivePosition, driveRotation)` | Adds a tracker and returns the created entry (the last four are optional; `drivePosition` / `driveRotation` default on, `driveScale` off) |
 | `UnregisterPartTracker(target)` | Removes every entry targeting that `Transform` and returns the number removed |
 | `TryGetPartHidden(partName, out bool hidden)` | Whether the part is hidden on the current frame. Returns `false` if the part is unknown |
+| `TryGetPartSkinnedMesh(partName, out bool isSkinnedMesh)` | Whether the part is a bone-skinned mesh part, which a tracker cannot follow (see the note above). Returns `false` if the part is unknown |
 | `TryGetPartTransform(partName, out Matrix4x4 matrix)` | The part's transform for the current frame (player-local, with `1 / PixelsPerUnit`, `FlipX` / `FlipY` and `Offset` already folded in) |
 
 > When you only need the part's position at a single moment (a projectile spawn point, for example) rather than continuous following, calling `TryGetPartTransform()` directly is simpler than registering a tracker.
@@ -290,27 +308,30 @@ public class PartClick : MonoBehaviour, IPointerClickHandler
 }
 ```
 
-For `SpriteStudioPlayer`, turn a world position into the player's local space with `transform.InverseTransformPoint` first.
+Put the script on the `SpriteStudioGraphic`'s GameObject or on a parent of it: uGUI hands a click to the object under the pointer and then up through its parents. For `SpriteStudioPlayer`, turn a world position into the player's local space with `transform.InverseTransformPoint` first.
 
 ## Part Overrides (Part Color / Cell / Visibility)
 
 Per-part runtime overrides let a script say "make this part this color / this cell / hidden **now**". An override wins over both the keyframe and any animation blending, so it does not have to fight the animation. Available on both `SpriteStudioPlayer` and `SpriteStudioGraphic`.
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void OverrideBody()
+{
+    // Tint a part red (multiply). Applies to normal (image) parts.
+    _player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
 
-// Tint a part red (multiply). Applies to normal (image) parts.
-player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
+    // Make a part draw a different cell (cellmap name is written without ".ssce").
+    _player.SetPartCellOverride("body", "Ringo", "effect3");
 
-// Make a part draw a different cell (cellmap name is written without ".ssce").
-player.SetPartCellOverride("body", "Ringo", "effect3");
+    // Force-hide a part, cascading to its descendants.
+    _player.SetPartVisibilityOverride("body", hide: true, cascade: true);
+}
 
-// Force-hide a part, cascading to its descendants.
-player.SetPartVisibilityOverride("body", hide: true, cascade: true);
-
-// Revert
-player.ClearPartColorOverride("body");
-player.ClearAllPartOverrides();
+void RevertBody()
+{
+    _player.ClearPartColorOverride("body");
+    _player.ClearAllPartOverrides();
+}
 ```
 
 | Method | Description |
@@ -352,15 +373,19 @@ Replace the texture bound for a cellmap (external texture), **at runtime and for
 ### Example: Changing an Outfit
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void WearSailorUniform()
+{
+    // The cellmap name is the SpriteStudio-defined name. Discover the replaceable names with
+    // GetReplaceableTextureNames(); the inspector's "Cellmap Texture Overrides" list takes the same names as text.
+    var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // replacement (should share the original's size / atlas layout)
+    _player.SetCellmapTexture("Clothes 1", sailorUniform);
+}
 
-// The cellmap name is the SpriteStudio-defined name. Discover the replaceable names with
-// GetReplaceableTextureNames(); the inspector's "Cellmap Texture Overrides" list takes the same names as text.
-var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // replacement (should share the original's size / atlas layout)
-player.SetCellmapTexture("Clothes 1", sailorUniform);
-
-// Restore the original texture (pass null).
-player.SetCellmapTexture("Clothes 1", null);
+void RestoreOutfit()
+{
+    // Restore the original texture (pass null).
+    _player.SetCellmapTexture("Clothes 1", null);
+}
 ```
 
 You do not need a separate asset per outfit: one animation drives an efficient avatar system where only the texture is swapped.

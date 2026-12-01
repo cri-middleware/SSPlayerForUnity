@@ -4,11 +4,12 @@
 
 A `SpriteStudioPlayer` or `SpriteStudioGraphic` whose **Anime Asset** and **Animation Name** are set in the Inspector plays on its own in Play mode, since **Auto Play** is on by default. A script decides what plays and when: it gives the component an asset, chooses the animation, and holds, resumes or stops it.
 
-Both components share the API on this page, so the code works on either, except where a section says it is `SpriteStudioPlayer` only. The namespace is `SpriteStudio.Runtime`.
+Both components share the API on this page, so the code works on either, except where a section says it is `SpriteStudioPlayer` only. The namespace is `SpriteStudio.Runtime`, in an assembly of the same name, which a script in an assembly of your own (`.asmdef`) references.
 
 ## Loading and Playing
 
 ```csharp
+using System.Collections;
 using SpriteStudio.Runtime;
 using UnityEngine;
 
@@ -26,11 +27,13 @@ public class RingoController : MonoBehaviour
 }
 ```
 
-- **The asset.** Drag the imported asset (`Ringo.ssab`, the one with the SpriteStudio icon) from the Project window onto the field in the Inspector. It is an ordinary asset, so it also loads with `Resources.Load<SpriteStudioAnimeAsset>()` from a `Resources` folder, from an AssetBundle or through Addressables: see [Generated Assets and AssetBundle](./generated_assets.md) for what comes along with it.
+The samples after this one go in `RingoController` too.
+
+- **The asset.** Drag the imported asset (`Ringo.ssab`, the one with the SpriteStudio icon) from the Project window onto the field in the Inspector. It is an ordinary asset, so it also loads with `Resources.Load<SpriteStudioAnimeAsset>(path)` from a `Resources` folder, from an AssetBundle or through Addressables: see [Generated Assets and AssetBundle](./generated_assets.md) for what comes along with it.
 - **The animation name.** `AnimationNames` lists the animations in the asset, the same list **Animation Name** offers.
 - **`SetAnimation()`, then `Play()`.** `SetAnimation()` sets the animation up and **waits on its first frame**; `Play()` starts it. Selecting the animation that is already set up does nothing at all — the playhead, the playback state, the section and the loop count stay as they are — so a state machine can call `SetAnimation(state.clip)` every frame. To restart it, call `Play()`.
 - **Looping.** It loops until it is stopped, since `LoopCount` is `-1` by default. Set `LoopCount = 1` before `Play()` to play it once.
-- **Another asset.** What the runtime held for the old asset does not carry over: part overrides, tracks and the section. A script that does not select an animation in the same frame gets **Animation Name** started on the next frame, as an enable does.
+- **Another asset.** What the runtime held for the old asset does not carry over: [part overrides](./usage_scripting.md#part-overrides-part-color--cell--visibility), the [tracks](./motion_blending.md) laid over the animation, and the [section](#example-seek-and-section-playback) it was limited to. A script that does not select an animation in the same frame gets **Animation Name** started on the next frame, as an enable does.
 
 Your playback settings hold across a switch of animation: `SpeedScale`, `FrameSkipEnabled`, a frame-rate override and `PlaybackDirection` / `PlaybackStyle` all describe the playback rather than the clip, so the runtime keeps them, and the component puts `LoopCount` back because that one is per-transition. What does reset is the playhead — it waits on the first frame — and the playback section, whose frame numbers mean nothing against a different animation.
 
@@ -67,11 +70,12 @@ colliders stay where they are. That is the point: negating `transform.localScale
 drags its weapon mount, hitboxes and particle systems along with it, while `FlipX` does not.
 
 ```csharp
-// Face the way we are walking without disturbing anything parented to us.
+// Face the way we are walking without disturbing anything parented to us
+// (_velocity being the character's own).
 _player.FlipX = _velocity.x < 0f;
 ```
 
-Registered part trackers follow the mirrored pose, so an object pinned to a part stays pinned across a flip.
+[Part trackers](./usage_scripting.md#part-tracking-following-a-specified-part), which make a `Transform` follow a part, follow the mirrored pose, so an object pinned to a part stays pinned across a flip.
 A mirror is not a rotation, though, so the mirroring itself reaches the tracked object only when its
 `driveScale` is on (it arrives as a negative scale); position is exact either way, but orientation comes
 with caveats — see ["What mirroring costs you"](./usage_scripting.md#what-mirroring-costs-you).
@@ -126,6 +130,7 @@ SpriteStudioGraphic SpawnRingoOnCanvas(Canvas canvas)
 | `IsPlaying` | `bool` (read) | Whether a playback session is active (`true` even while paused) |
 | `IsPausing` | `bool` (read) | Whether currently paused |
 | `IsFinished` | `bool` (read) | Whether every configured loop has played. A **state**, not a pulse — it latches on completion and holds until the next `Play()` or a switch to another animation, so it can be waited on ([Doing Something When It Ends](#doing-something-when-it-ends)). Never true under an infinite `LoopCount`, and **not raised by `Stop()`** — a commanded stop is not a completion, which is what separates it from `!IsPlaying` |
+| `JustLooped` | `bool` (read) | Whether the last update crossed a loop boundary. A **pulse**, true only in the frame that crossed it; `OnAnimationLooped` delivers the same without polling |
 | `IsPlayingForward` | `bool` (read) | Which way the playhead is **actually** travelling. `PlaybackDirection` is only the configured heading: on a `PlaybackStyle.PingPong` return leg this reads `false` while `PlaybackDirection` is still `Forward`. **Gate audio on it** — SpriteStudio has no reverse audio, so a key crossed on a backward leg is not meant to sound |
 | `FrameNo` | `float` | Current frame. Use `set` to seek to an arbitrary frame (fractional allowed) |
 | `TotalFrames` | `int` (read) | Frames in the range being played, both ends inclusive — the section when `SetAnimationSection` set one (`0` when not loaded) |
