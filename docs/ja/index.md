@@ -12,9 +12,10 @@
 - **利用者向けガイド** — パッケージを導入してアニメーションを再生する
     - [インストール](./setup/install.md): Unity プロジェクトへのパッケージ導入
     - [基本的な使い方](./workflow/usage_basic.md): コンポーネントの配置と再生
+    - [スクリプトから再生する](./workflow/script_playback.md): C# からアセットを渡して再生・一時停止・停止する方法と、スクリプトでのコンポーネントの追加
     - [アセットのインポートとエディタ連携](./workflow/usage_asset_pipeline.md): 初回の `.sspj` インポートはこちら
     - [生成アセットの構成と AssetBundle](./workflow/generated_assets.md): ファイルごとの役割・依存関係とバンドル分割
-    - [スクリプト制御とイベント](./workflow/usage_scripting.md): C# / Timeline からの制御とイベント受信
+    - [スクリプト制御とイベント](./workflow/usage_scripting.md): C# でのイベント受信・パーツ追従・パーツオーバーライド・テクスチャ差し替えと、Timeline
     - [モーションブレンド](./workflow/motion_blending.md): トラックへのアニメーションの重ね合わせとクロスフェード
     - [ボタンと UI 状態](./workflow/ui_buttons.md): 状態を見せる uGUI のボタンとトグル、絵の上だけでポインタを受ける
     - [パフォーマンスチューニングと高度な設定](./workflow/tips.md): 座標スケール・フレームスキップ・パーツ単位のシェーダ・マスク・Canvas 経路の制約

@@ -7,7 +7,7 @@ Constraints and caveats to be aware of when shipping with the current SpriteStud
 > [!WARNING]
 > - **Text parts** — not drawn. The runtime reserves the part's slot in the draw plan but supplies no glyphs (glyph layout and rasterization are the player's job), and the plugin has no Unity text pass yet.
 > - **9-slice parts** — not drawn. The runtime builds the whole grid into its dedicated `Nines` buffers, but the plugin does not read them yet, so the part renders as nothing rather than as a stretched cell.
-> - **Sequence (`.ssqb`) playback** — not supported. The file imports as a `SpriteStudioSequenceAsset`; to play animations back to back, switch in `OnAnimationFinished` (see [Choosing Between SSAB and SSQB](./workflow/tips.md)).
+> - **Sequence (`.ssqb`) playback** — not supported. The file imports as a `SpriteStudioSequenceAsset`; to play animations back to back, give each a finite `LoopCount` and switch to the next when it ends (see [SSAB and SSQB](./workflow/tips.md#ssab-and-ssqb)).
 
 Text and 9-slice parts still occupy their place in the draw order, so an animation that uses them plays with those parts missing rather than failing. If you ship one, replace it with an ordinary part at authoring time.
 
@@ -63,7 +63,7 @@ Part Tracking (making a `Transform` follow a part) is a `SpriteStudioPlayer` (wo
 
 > [!WARNING]
 > - **Instance and Effect parts are outside motion blending.** They belong to the `.ssab`, not to one animation, so a crossfade on track 0 keeps them running instead of setting them up again. Which key drives such a part across the switch is not blended: where both animations key it on the same frame, it may carry on with the outgoing animation's setting.
-> - **A Timeline-driven player does not blend.** The clip seeks the player instead of advancing it, so fades and overlays hold still, and a SpriteStudio Track clip sets its own animation back up on track 0.
+> - **A Timeline-driven player does not blend.** The clip seeks the player instead of advancing it, so fades and overlays hold still, and a **Sprite Studio Track** clip sets its own animation back up on track 0.
 
 ## Timeline
 

@@ -36,9 +36,10 @@ plugins:
           - index.md: "このプラグインの概要と、`.sspj` から再生までの最初の手順（SS Importer ウィンドウ、Hierarchy、Play）、公式のサンプルデータ（Ringo、パーティクル）、目次、主な機能、関連リポジトリ。"
           - setup/install.md: "プロジェクトへのパッケージの導入。対応する Unity のバージョン・レンダーパイプライン・プラットフォーム、npm（Scoped Registries）または tarball からのインストール、`SHA256SUMS` によるダウンロードの検証、git URL からは導入できない理由、Burst の再起動ダイアログ。"
           - workflow/usage_basic.md: "`.sspj` のインポートから最初の 1 フレームまで。SS Importer ウィンドウ、`SpriteStudioPlayer`（ワールド）と `SpriteStudioGraphic`（Canvas）の配置（ドラッグ＆ドロップか Add Component）、スクリプトからの再生、両コンポーネントのインスペクタの設定項目（Anime Asset・Animation Name・Auto Play・Loop Count・Speed Scale・Flip X・Offset・Fit・Align）、編集モードでのプレビュー、マスクパーツ。"
+          - workflow/script_playback.md: "C# から再生する方法。コンポーネントへの `SpriteStudioAnimeAsset` の渡し方（シリアライズしたフィールド、`Resources.Load`、AssetBundle、Addressables）、`SetAnimation()` と `Play()`、プロパティごとのインスペクター項目、スクリプトでの `SpriteStudioPlayer`・`SpriteStudioGraphic` の追加（`SetAnimation()` が要ること）、再生制御 API（`Pause`・`Resume`・`Stop`、シークと区間再生、逆再生とピンポン）、コルーチンで `IsFinished` を待って待機に戻す・使い捨ての演出を消す方法。"
           - workflow/usage_asset_pipeline.md: "SS Importer ウィンドウでの `.sspj` の初回インポート、Unity から SpriteStudio を開く Open SSPJ と保存後の Reconvert、生成される `SpriteStudioAnimeAsset` のフィールド、チーム開発で `.ssab` と `.sspj` の対応を保つ方法（`SpriteStudioSourceMap.json`、Relink SSPJ）。"
           - workflow/generated_assets.md: "1 回のコンバートで生成されるファイルと依存関係、SpriteStudio での編集ごとに配信し直すファイル、再コンバートが上書きするものとしないもの、AssetBundle / Addressables への分け方（テクスチャだけの差し替えを含む）、`.mat` を含まないバンドル（Generate Materials）、インポートしていない `.ssab` からのアセットの作成（`SpriteStudioAnimeAssetLoader`）。"
-          - workflow/usage_scripting.md: "再生とイベントの C# API（両コンポーネント共通）。`SetAnimation`・`Play`・`Pause`・`Resume`・`Stop`、シークと区間再生、ループ回数、速度、逆再生とピンポン、6 種類のイベント（`OnAnimationFinished`・`OnUserData`・`OnSignal`・`OnAudio` など）、パーツの輪郭と当たり判定、パーツオーバーライド（カラー・セル・表示）、着せ替えのためのセルマップのテクスチャ差し替え。`FlipX`・`Offset`・パーツトラッキング・Timeline は `SpriteStudioPlayer` だけにある。"
+          - workflow/usage_scripting.md: "再生が始まったあとに C# スクリプトでできること（両コンポーネント共通）。6 種類のイベント（`OnAnimationFinished`・`OnUserData`・`OnSignal`・`OnAudio` など）を C# event か `UnityEvent` で受け取る方法、パーツの輪郭と当たり判定、パーツオーバーライド（カラー・セル・表示）、着せ替えのためのセルマップのテクスチャ差し替え。パーツトラッキングと Timeline は `SpriteStudioPlayer` だけにある。"
           - workflow/motion_blending.md: "複数のアニメーションをトラックに積んで同時に再生する方法。重ね合わせ（`SetTrackAnimation`・`SetTrackAlpha`）、加算のトラック、クロスフェード（`Crossfade`・`FadeTrack`）、1 つのトラックで歩きと走りを重みで混ぜる方法、位相をそろえた開始（`SetTrackSync`）、トラックごとの再生設定、発火するイベント、制約。"
           - workflow/ui_buttons.md: "`SpriteStudioGraphic` を uGUI のボタンやトグルにする方法（`SpriteStudio Button`・`SpriteStudio Toggle`）。状態のラベル `normal`・`hover`・`pressed`・`disabled`・`focused`、手持ちのアニメーションを使う State Clips、Reduced motion、`SpriteStudio Raycast Filter` でポインタを絵の上だけで受ける設定、読み上げ。"
           - workflow/tips.md: "表示とパフォーマンスの設定。Pixels Per Unit、Frame Skipping、Sub-Frame Interpolation、Speed Scale、`.ssab` と `.ssqb` の使い分け、ゼロアロケーション、パーツ単位のカスタムシェーダ（AddOn、Shader Catalog）、マスクとクリッピング、Canvas 経路の制約。"
@@ -59,6 +60,7 @@ nav:
   - 👤 利用者向けガイド:
       - インストール: setup/install.md
       - 基本的な使い方: workflow/usage_basic.md
+      - スクリプトから再生する: workflow/script_playback.md
       - アセットのインポートとエディタ連携: workflow/usage_asset_pipeline.md
       - 生成アセットの構成と AssetBundle: workflow/generated_assets.md
       - スクリプト制御とイベント: workflow/usage_scripting.md

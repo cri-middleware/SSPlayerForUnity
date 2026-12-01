@@ -18,6 +18,10 @@ SpriteStudio のアニメーションを uGUI のボタンやトグルにして�
 
 ゲームの実行中は、ボタンがグラフィックの再生を握ります。アニメーションを選び、区間を設定し、再生と停止をします。グラフィックの再生はボタンに任せてください。ボタンは起動時にグラフィックの **Auto Play** を切ります。エディットモードでは、グラフィックはいつものプレビューを表示します。
 
+それぞれの状態は、アニメーションにラベルで印を付けた区間を再生します（次の節）。サンプルデータの Ringo のように、そのラベルが無いアニメーションはどの状態でも全体を再生するので、ボタンは何をしても同じ見た目のままです。SpriteStudio でラベルを付けるか、[State Clips](#手持ちのアニメーションを使う) で状態をアセットにあるアニメーションに割り当ててください。
+
+ボタンのアニメーションも、ほかのプレイヤーと同じくスケールされた時間で進むので、`Time.timeScale` を `0` にするポーズメニューの上では止まったままになります（[制約と適用範囲](../limitations.md#スクリプト-api)）。
+
 ## 状態を作る
 
 1 つのアニメーションに、状態と同じ名前の[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)を置きます。`normal`・`hover`・`pressed`・`disabled`・`focused` で、小文字の完全一致です。状態は、そのラベルから、名前を問わず次のラベルの 1 フレーム手前まで（無ければアニメーションの終わりまで）をループ再生します。
@@ -51,14 +55,25 @@ SpriteStudio のアニメーションを uGUI のボタンやトグルにして�
 
 ```csharp
 using SpriteStudio.UI;
+using UnityEngine;
 
-_button.StateClips = new[]
+public class MenuButton : MonoBehaviour
 {
-    new SpriteStudioUiClip(SpriteStudioUiState.Normal, false, "idle", ""),   // アニメーション全体
-    new SpriteStudioUiClip(SpriteStudioUiState.Hover, false, "", "over"),    // 同じアニメーションのラベル
-    new SpriteStudioUiClip(SpriteStudioUiState.Pressed, false, "push", "down"), // 別のアニメーションのラベル
-};
+    [SerializeField] private SpriteStudioButton _button; // または SpriteStudioToggle
+
+    void Start()
+    {
+        _button.StateClips = new[]
+        {
+            new SpriteStudioUiClip(SpriteStudioUiState.Normal, false, "idle", ""),      // アニメーション全体
+            new SpriteStudioUiClip(SpriteStudioUiState.Hover, false, "", "over"),       // 同じアニメーションのラベル
+            new SpriteStudioUiClip(SpriteStudioUiState.Pressed, false, "push", "down"), // 別のアニメーションのラベル
+        };
+    }
+}
 ```
+
+名前は、自分のアセットのアニメーションとラベルに置き換えてください。
 
 クリップで指定した区間も、次のラベルの 1 フレーム手前までです。アセットに無いアニメーションやラベルを指すクリップは Console に 1 度だけ報告し、その状態はクリップが無いものとして流します。グラフィックの **Fit** は、ラベルを読むアニメーションのキャンバスに合わせたままなので、キャンバスの大きいアニメーションをクリップで流しても絵は縮みません。
 

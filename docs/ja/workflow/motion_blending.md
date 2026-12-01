@@ -2,7 +2,7 @@
 
 1 つのプレーヤで、複数のアニメーションを同時に再生できます。歩きに足を引きずる動きを重ねる、トラッキングの値で首を振らせる、待機から攻撃へ切り替えるときにカットではなくなめらかに移る、といったことができます。アニメーションは **トラック** に積み、ランタイムがそれを 1 つの姿勢にまとめます。`.ssab` は変える必要がなく、どのアニメーションもプレーヤに割り当てたアセットから取ります。
 
-このページのメソッドは、`SpriteStudioPlayer` と `SpriteStudioGraphic` の両方に、同じ名前・同じ挙動で用意されています。
+このページのメソッドは、`SpriteStudioPlayer` と `SpriteStudioGraphic` の両方に、同じ名前・同じ挙動で用意されています。サンプルは、最初のものと同じく、プレーヤをフィールドに持つ `MonoBehaviour` のメンバーです。
 
 ## トラックの積み重ね
 
@@ -20,7 +20,7 @@ track 2  →  重ねる   （さらにもう 1 つ）
 | | 役割 | 単位 |
 |---|---|---|
 | **alpha**（`SetTrackAlpha`） | そのトラックを、下の結果にどれだけ重ねるか。**強さの調整はこちら** | トラックごと |
-| **weight**（`SetSourceWeight`） | **同じトラック** に載せた複数のアニメーションの比率 | ソースごと |
+| **weight**（`SetSourceWeight`） | **同じトラック** に載せた複数のアニメーション（1 本 1 本が **ソース**。[1 つのトラックでアニメーションを混ぜる](#1-つのトラックでアニメーションを混ぜる) を参照）の比率 | ソースごと |
 
 ソースの weight だけでは強さは決まりません。あるアトリビュートにキーを打っているアニメーションが 1 つだけのときは、比べる相手がいないので、weight がどれだけ小さくてもそのアニメーションの値になります。`weight` は 1 つのトラックでアニメーション同士を混ぜるときだけに使い、それ以外は `alpha` を使ってください。
 
@@ -32,19 +32,21 @@ track 0 は **構造** を受け持ちます。セル・パーツカラー・シ
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
 
-[SerializeField] SpriteStudioPlayer _player;
-
-void Start()
+public class RingoBlend : MonoBehaviour
 {
-    _player.SetAnimation("idle");               // track 0
-    _player.SetTrackAnimation(1, "look_around");
-    _player.SetTrackAlpha(1, 0.4f);             // 40% 重ねる
-    _player.Play();
+    [SerializeField] private SpriteStudioPlayer _player;
+
+    void Start()
+    {
+        _player.SetAnimation("wait1");               // track 0
+        _player.SetTrackAnimation(1, "look_around"); // 頭だけにキーを打った自前のアニメーション
+        _player.SetTrackAlpha(1, 0.4f);              // 40% 重ねる
+        _player.Play();
+    }
 }
 ```
-
-インスペクタの **Animation Name** には track 0 のアニメーションを設定してください。プレーヤ自身の開始処理がそれを選ぶので、その処理が `Start()` より後に別の名前で走ると、track 0 が切り替わり、重ねたトラックは畳まれます。
 
 アニメーションを載せる呼び出し（`SetTrackAnimation`・`Crossfade`・`AddTrackSource`）は、まだ無いトラックを作ります（track 3 に載せると track 1・2 も空のまま作られます）。`SetTrackAlpha`・`SetTrackBlend`・`FadeTrack` はトラックを作らず、無いトラックには `false` を返すので、先にアニメーションを載せてください。`alpha` は 0〜1 に制限しません。1 を超えると外挿になります。
 
@@ -53,13 +55,20 @@ void Start()
 `SpriteStudioTrackBlend.Additive` のトラックは、自分の姿勢へ近づける代わりに **セットアップポーズからの差分** を足すため、下のアニメーションが残り続けます。値で動かす軸に向いています。軸のアニメーションは中央のフレームがセットアップポーズになるように作り、フレームを直接動かします。
 
 ```csharp
-_player.SetTrackAnimation(1, "lean");
-_player.SetTrackBlend(1, SpriteStudioTrackBlend.Additive);
-_player.SetTrackSpeed(1, 0f);                   // 時計ではなく手で動かす
+private float _yaw;                              // -1〜1。ゲーム側で設定する
+
+void Start()
+{
+    _player.SetAnimation("wait1");
+    _player.SetTrackAnimation(1, "lean");
+    _player.SetTrackBlend(1, SpriteStudioTrackBlend.Additive);
+    _player.SetTrackSpeed(1, 0f);                // 時計ではなく手で動かす
+    _player.Play();
+}
 
 void Update()
 {
-    _player.SetTrackFrame(1, 30f + _yaw * 30f);
+    _player.SetTrackFrame(1, 30f + _yaw * 30f);  // 0〜60 フレーム。30 がセットアップポーズ
 }
 ```
 
@@ -82,10 +91,11 @@ _player.Crossfade(0, "run", 0.3f);
 
 `GetTrackFadeProgress(track)` はフェード中に 0〜1、フェードしていないときに **-1** を返します。
 
-`FadeTrack()` はもう 1 つのフェードで、トラックが再生する内容ではなく、トラックがどれだけ効くかを変えます。track 0 を 0 までフェードすると、キャラクターはセットアップポーズに落ち着きます。
+`FadeTrack()` はもう 1 つのフェードで、トラックが再生する内容ではなく、トラックがどれだけ効くかを変えます。重ねたトラックを 0 までフェードすると姿勢から外れ、track 0 を 0 までフェードすると、キャラクターはセットアップポーズに落ち着きます。
 
 ```csharp
 _player.FadeTrack(1, 0f, 0.2f);                 // 0.2 秒かけて重ねたトラックを消す
+_player.FadeTrack(0, 0f, 0.2f);                 // またはキャラクターをセットアップポーズに落ち着かせる
 ```
 
 トラックのフェードは 1 つだけです。クロスフェード中のトラックに `FadeTrack()` を呼ぶと、`CancelTrackFade()` と同じようにクロスフェードを置き換えます。alpha はトラックのもので、別のアニメーションを載せてもリセットされません。重ねたトラックをフェードアウトしたあと、次のアニメーションを載せる前に `SetTrackAlpha(track, 1f)` を呼んでください。
@@ -96,7 +106,7 @@ _player.FadeTrack(1, 0f, 0.2f);                 // 0.2 秒かけて重ねたト�
 
 - `CurrentAnimation`（とインスペクタの **Animation Name**）は、呼んだ直後から入ってくるアニメーションの名前になります。`OnAnimationStarted` は発生しません。切り替えは track 0 の再生状態をそのまま引き継ぎます。フェードが残していった側の名前で `SetAnimation()` を呼ぶとそちらへ戻り、入ってくる側の名前なら何も変わらずフェードが続きます。
 - セル・非表示など補間できない値は、フェードの最初のフレームから入ってくる側のものになります。`IsPlaying`・`IsFinished`・`JustLooped`・`FrameNo` と `OnAnimationFinished` / `OnAnimationLooped` も入ってくる側の状態を報告します。出ていく側がフェード中に終わっても、キャラクターは終了になりません。
-- 入ってくる側は、`SetAnimation()` で切り替えたときと同じく、プレーヤの `SpeedScale`・`FrameRate`・`FrameSkipEnabled`・再生方向・`LoopCount` で再生されます。再生[区間](./usage_scripting.md#例-シークと区間再生)はそのアニメーションの全体です。
+- 入ってくる側は、`SetAnimation()` で切り替えたときと同じく、プレーヤの `SpeedScale`・`FrameRate`・`FrameSkipEnabled`・再生方向・`LoopCount` で再生されます。再生[区間](./script_playback.md#例-シークと区間再生)はそのアニメーションの全体です。
 - イベントはフェードの開始から入ってくる側が発火し、出ていく側は止まります。下の [イベント](#イベント) を参照してください。
 
 `SetTrackAnimation(0, ...)` も、フェードせずに同じように track 0 を切り替えます。
@@ -106,20 +116,28 @@ _player.FadeTrack(1, 0f, 0.2f);                 // 0.2 秒かけて重ねたト�
 比率で混ぜる場合（キャラクターの速さで歩きと走りを混ぜるなど）は、同じトラックに両方を載せて weight を設定します。
 
 ```csharp
-_player.SetAnimation("walk");
-int walk = _player.GetTrackMainSource(0);
-int run = _player.AddTrackSource(0, "run", 0f);
+private float _speedRatio;                       // 0 が歩き、1 が走り。ゲーム側で設定する
+private int _walk;
+private int _run;
+
+void Start()
+{
+    _player.SetAnimation("walk");
+    _player.Play();
+    _walk = _player.GetTrackMainSource(0);
+    _run = _player.AddTrackSource(0, "run", 0f);
+}
 
 void Update()
 {
-    _player.SetSourceWeight(walk, 1f - _speedRatio);
-    _player.SetSourceWeight(run, _speedRatio);
+    _player.SetSourceWeight(_walk, 1f - _speedRatio);
+    _player.SetSourceWeight(_run, _speedRatio);
 }
 ```
 
 トラックに載せたアニメーションの 1 本 1 本が **ソース** で、整数のハンドルで指します（無いときは `-1`。`0` は正しいハンドルです）。ハンドルは、そのソースが解放されるまで有効です。解放されるのは、クロスフェードの完了、そのトラックへの `SetTrackAnimation()`（`AddTrackSource()` で足したものを含め、トラックのソースがすべて解放されます）、`ClearTrack()`、別のアニメーションへの `SetAnimation()` のときで、その後は番号が使い回されるため、ソースより長く持ち続けないでください。weight は比率なので、`(0.7, 0.3)` と `(7, 3)` は同じ結果になります。長さの違うソースは位相がそろったままにはなりません。track 0 と歩調を合わせて始めるには、`AddTrackSource()` の前にそのトラックを `SpriteStudioTrackSync.Start` にします（次の節）。そろえるのは載せたときの 1 回だけなので、長さの違う歩きと走りは、その後また少しずつずれます。
 
-## 位相をそろえて始める（`trackSync`）
+## 位相をそろえて始める（`SetTrackSync`）
 
 トラックに載せたアニメーションは、再生区間の先頭から始まります。歩幅の途中にいる歩きの上に走りを載せると、足の運びが食い違います。載せる **前に** トラックを `SpriteStudioTrackSync.Start` にしておくと、次に載せたアニメーションは、track 0 のアニメーションがいる **位相**（再生区間のどこまで進んだかの割合）から始まります。尺の違うアニメーションも割合でそろいます。
 
@@ -160,11 +178,14 @@ _player.SetTrackPlaybackDirection(1,
     SpriteStudioPlaybackStyle.PingPong);
 ```
 
-一方 **ループ回数** はアニメーションのものです。トラックに載せたアニメーションは無限にループするので、回数は載せた後で設定してください。回数を再生し終えたトラックは最後のフレームで止まり、フェードするか空にするまで混ざり続けます。
+一方、track 0 より上のトラックでは **ループ回数** はアニメーションのものです。そうしたトラックに載せたアニメーションは無限にループするので、回数は載せた後で設定してください。回数を再生し終えたトラックは最後のフレームで止まり、フェードするか空にするまで混ざり続けます。
 
 ```csharp
-_player.SetTrackAnimation(2, "hit_react");
-_player.SetTrackLoopCount(2, 1);                // 1 回再生して最後のフレームで止まる
+void ReactToHit()
+{
+    _player.SetTrackAnimation(2, "hit_react");
+    _player.SetTrackLoopCount(2, 1);            // 1 回再生して最後のフレームで止まる
+}
 
 void Update()
 {
@@ -201,7 +222,7 @@ _player.SetTrackOutgoingEventThreshold(0, 0.5f);   // フェードの前半だ�
 
 ## Timeline
 
-Timeline がプレーヤを動かしている間は、track 0 はクリップが決めます。クリップはプレーヤを進めるのではなくシークするため、フェードや重ねたトラックは動かず、SpriteStudio Track のクリップの下では、スクリプトから track 0 を切り替えても、クリップの次の評価で元に戻ります。モーションブレンドは、Timeline が動かしていないプレーヤでスクリプトから使ってください。
+Timeline がプレーヤを動かしている間は、track 0 はクリップが決めます。クリップはプレーヤを進めるのではなくシークするため、フェードや重ねたトラックは動かず、**Sprite Studio Track** のクリップの下では、スクリプトから track 0 を切り替えても、クリップの次の評価で元に戻ります。モーションブレンドは、Timeline が動かしていないプレーヤでスクリプトから使ってください。
 
 ## 制約
 

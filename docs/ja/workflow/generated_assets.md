@@ -25,7 +25,7 @@
 | セルの追加・移動・サイズ変更、画像サイズの変更（`.ssce` が変わる） | `.png` と `.ssab` | **両方を同時に配信**してください。片方だけだと絵がずれます |
 | アニメーションの修正（`.ssae`） | 該当する `.ssab` | その `.ssab` を含むバンドル |
 | エフェクト（`.ssee`）やサウンド設定の修正 | それを使う `.ssab` | その `.ssab` を含むバンドル |
-| アニメパックの追加 | `.ssab` が 1 本増える | 新しいアセットをバンドル／グループへ登録します |
+| アニメーションパックの追加 | `.ssab` が 1 本増える | 新しいアセットをバンドル／グループへ登録します |
 | シーケンスの修正（`.ssqe`） | `.ssqb` | 現状、ゲーム内の挙動は変わりません |
 
 ---
@@ -36,8 +36,8 @@
 
 | ファイル | 生成元 | Unity 上の実体 | 何を持っているか |
 |---|---|---|---|
-| `<アニメパック名>.ssab` | `.ssae` 1 本につき 1 ファイル | `SpriteStudioAnimeAsset` | アニメーション（キーフレーム）、パーツ構成、**セルマップ（アトラス上の切り出し矩形・ピボット・元画像サイズ）**、エフェクト定義、ユーザーデータ／シグナル、**参照テクスチャ名（セルマップのアトラスと、テクスチャチェンジの差し替え先の両方）**、サウンド参照 |
-| `<シーケンスパック名>.ssqb` | `.ssqe` 1 本につき 1 ファイル | `SpriteStudioSequenceAsset` | アニメーションの再生順（シーケンス）。再生には未対応です（[SSAB と SSQB の使い分け](./tips.md#ssab-と-ssqb-の使い分け)） |
+| `<アニメーションパック名>.ssab` | `.ssae` 1 本につき 1 ファイル | `SpriteStudioAnimeAsset` | アニメーション（キーフレーム）、パーツ構成、**セルマップ（アトラス上の切り出し矩形・ピボット・元画像サイズ）**、エフェクト定義、ユーザーデータ／シグナル、**参照テクスチャ名（セルマップのアトラスと、テクスチャチェンジの差し替え先の両方）**、サウンド参照 |
+| `<シーケンスパック名>.ssqb` | `.ssqe` 1 本につき 1 ファイル | `SpriteStudioSequenceAsset` | アニメーションの再生順（シーケンス）。再生には未対応です（[SSAB と SSQB](./tips.md#ssab-と-ssqb)） |
 | `<テクスチャ名>.png` ほか | `.sspj` が参照する画像 | `Texture2D` | 絵柄そのもの（アトラス画像） |
 | `<サウンド名>.wav` ほか | `.sspj` が参照する音声ファイル | `AudioClip` | オーディオのキーが再生する音声 |
 | `<テクスチャ名>.mat` | インポート時に自動生成 | `Material` | 描画に使う共有マテリアル（シェーダーとテクスチャ参照） |
@@ -104,20 +104,34 @@ graph LR
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
 
-byte[] bytes = ssabBytes.bytes;
+public class RingoFromBytes : MonoBehaviour
+{
+    [SerializeField] private SpriteStudioPlayer _player;
+    [SerializeField] private TextAsset _ssabBytes; // Ringo.ssab を Ringo.bytes に名前を変えたもの
+    private SpriteStudioAnimeAsset _asset;
 
-// 1. .ssab が必要とするもの: テクスチャ、サウンド、Instance パーツが再生する別のアニメーションパック。
-foreach (var dep in SpriteStudioAnimeAssetLoader.GetDependencies(bytes))
-    Debug.Log(dep); // 例: "Texture: Ringo.png"
+    public void Load(AssetBundle bundle)
+    {
+        byte[] bytes = _ssabBytes.bytes;
 
-// 2. それらを好きな方法（AssetBundle、Addressables など）で読み込んでから、アセットを組み立てる。
-Texture2D[] textures = bundle.LoadAllAssets<Texture2D>();
-SpriteStudioAnimeAsset asset = SpriteStudioAnimeAssetLoader.Create(bytes, textures);
-player.AnimeAsset = asset;
+        // 1. .ssab が必要とするもの: テクスチャ、サウンド、Instance パーツが再生する別のアニメーションパック。
+        foreach (var dep in SpriteStudioAnimeAssetLoader.GetDependencies(bytes))
+            Debug.Log(dep); // 例: "Texture: Ringo.png"
 
-// 3. 使い終わったら、アセットを破棄してから、テクスチャをアンロードする。
-Destroy(asset);
+        // 2. それらを好きな方法（AssetBundle、Addressables など）で読み込んでから、アセットを組み立てる。
+        Texture2D[] textures = bundle.LoadAllAssets<Texture2D>();
+        _asset = SpriteStudioAnimeAssetLoader.Create(bytes, textures);
+        _player.AnimeAsset = _asset;
+    }
+
+    void OnDestroy()
+    {
+        // 3. 使い終わったら、アセットを破棄してから、テクスチャをアンロードする。
+        Destroy(_asset);
+    }
+}
 ```
 
 - **名前の照合。** `.ssab` は、各ファイルを `.sspj` からの相対パスで名指しします。上の版は、拡張子を除いたファイル名で、大文字と小文字を区別せずに照合します。`images/Ringo.png` は、`Ringo` という名前の `Texture2D` に一致します。ファイル名だけでは `.ssab` の名前を区別できない場合（`a/body.png` と `b/body.png`）や、渡したテクスチャに同じ名前のものが複数ある場合は、`ArgumentException` を投げます。そのときは、名前から `Texture2D` を返す関数を渡してください。関数は名前ごとに 1 回だけ呼ばれます。
@@ -138,7 +152,7 @@ Destroy(asset);
 | `.mat` | 既に存在すれば**再生成しません**。差し替えたシェーダーや調整したプロパティは残ります |
 | テクスチャのインポート設定 | Unity が初めて取り込むときだけ、2D アニメーション向けの既定（無圧縮・Clamp・Mipmap 無効など）を適用します。以降、手で変更した設定を上書きすることはありません |
 | **1 回**のインポートに同名の `.sspj` が複数含まれる場合 | 出力フォルダが同じになるため、最初の 1 つだけを変換します。残りはコンソールに一覧で出ます — どちらかをリネームするか、別々の出力フォルダにインポートしてください |
-| `.sspj` から削除された画像・アニメパック | 出力フォルダに**古いファイルが残ります**。不要であれば手動で削除してください |
+| `.sspj` から削除された画像・アニメーションパック | 出力フォルダに**古いファイルが残ります**。不要であれば手動で削除してください |
 
 ---
 

@@ -19,7 +19,7 @@ If no `.ssab` yet exists in the Unity project, perform the initial conversion wi
 2. Check the output destination (**Output Folder**, default `Assets/ssab_generated`).
 3. From Explorer or Finder, **drag and drop the target `.sspj` file onto the SS Importer window** — the box in the middle lights up while you drag.
 
-That alone runs the conversion, generating a `SpriteStudioAnimeAsset` (a ScriptableObject containing the `.ssab`) at the specified output destination.
+That alone runs the conversion, generating a `SpriteStudioAnimeAsset` (a ScriptableObject containing the `.ssab`) for each `.ssae` of the project at the specified output destination.
 The result is `Assets/ssab_generated/<sspj name>/`; the file to drag is the `.ssab` (the one with the SpriteStudio icon, for example `Ringo.ssab`).
 Drag and drop the generated asset onto the Hierarchy window or Scene view to place a `SpriteStudioPlayer` / `SpriteStudioGraphic` (see [Basic Usage](./usage_basic.md) for details).
 
@@ -37,7 +37,7 @@ Drag and drop the generated asset onto the Hierarchy window or Scene view to pla
 
 ## 2. Opening SpriteStudio Directly from Unity
 
-If, while working in Unity, you think "I'd like to fine-tune the animation a bit more," there is no need to launch SpriteStudio separately and hunt for the project.
+If, while working in Unity, you think "I'd like to fine-tune the animation a bit more," there is no need to launch SpriteStudio separately and hunt for the project. This needs SpriteStudio installed on the machine (see [Limitations and Notes for Team Development](#limitations-and-notes-for-team-development)).
 
 1. In the Project window, **select the `SpriteStudioAnimeAsset`** you want to edit.
 2. In the Inspector, under **Imported Object**, **"Source SSPJ"** shows the path to the original `.sspj`.
@@ -89,6 +89,7 @@ This is the final product of the import: it holds the converted `.ssab` data and
 | **Textures** | Referenced textures |
 | **External References** | External animations referenced by Instance parts (a `SpriteStudioAnimeAsset` from another pack) |
 | **Materials** | The base materials used for rendering |
+| **Override Shader** | The shader the materials made at runtime use; empty means `SpriteStudio/Default`. Set from the importer's **Override Shader** ([Generated Assets and AssetBundle](./generated_assets.md#bundles-without-a-mat)) |
 | **Animation Names** | The list of animation names contained in this asset |
 | **Sounds** | The `AudioClip`s referenced by Audio events |
 
