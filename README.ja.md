@@ -28,19 +28,32 @@
 - [**AI アシスタント向け**](https://cri-middleware.github.io/SSPlayerForUnity/ja/llms.txt) — このドキュメントを Markdown で提供します。`llms.txt` はページの目次、`llms-full.txt` は全ページを 1 ファイルにまとめたものです。インストールしたパッケージにも、同じページが `Documentation~/` フォルダーで入っています
 - [**SpriteStudio Docs（ポータル）**](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と全公式 Player の入口。コーディングアシスタントに SpriteStudio を教える[プラグイン](https://cri-middleware.github.io/SpriteStudio-Docs/ja/ai/)もあります
 
-## 🚀 クイックスタート
+## 📦 インストール
 
 **ゲームで使う場合**はこのまま下へ。パッケージを入れる → `.sspj` を SS Importer に D&D → コンポーネントを置く。その先（スクリプト制御、イベント、パーツ単位の上書き、Timeline）も同じ道の続きで、[ドキュメント](./docs/ja/index.md)にあります。
 **Player 自体や、その下の Rust ランタイムを変更する場合**は [CONTRIBUTING.md](./CONTRIBUTING.md) と[ビルドガイド](./docs/ja/development/build.md)へ。変更したパッケージをプロジェクトで使う方法と Unity での確かめ方もビルドガイドに、層とファイルをまたぐ設計の理由は[プレイヤーの構成](./docs/ja/development/architecture.md)にあります。
 
-本プレイヤーは Unity 6.3 LTS 以降に対応しており、URP と BRP のいずれでも動作します。対応するのは **SpriteStudio 7.6 以上**で作成されたプロジェクトです。
+本プレイヤーは Unity 6.3 LTS 以降に対応しており、URP と BRP のいずれでも動作します。同じパッケージを 2 か所で公開しているので、**npm か tarball のどちらか一方**から入れてください。両方の詳しい手順は[インストールガイド](./docs/ja/setup/install.md)にあります。
 
-1. **インストール**: 同じパッケージを次のどちらかから入れます（手順は[インストールガイド](./docs/ja/setup/install.md)）。
-   - **npm から**: **Edit > Project Settings > Package Manager** で `https://registry.npmjs.org` を `jp.co.cri-mw` の scoped registry として追加します。続いて **Window > Package Manager** の **＋ > Install package by name...** を選び、`jp.co.cri-mw.spritestudio.ssplayer-unity` と、[npm のバージョン一覧](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity?activeTab=versions)にあるバージョンを入力します。
-   - **tarball から**: [`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz)（恒久リンク・常に最新リリース）をダウンロードし、**Window > Package Manager** の **＋ > Install package from tarball...** でそのファイルを選びます。
+### npm から
 
-   *(「Install package from git URL...」では導入できません。ネイティブバイナリはリリースのパッケージにのみ同梱されるためです。)*
-2. **インポート**: Unity メニューから **Window > SpriteStudio > Importer** を開き、エクスプローラーや Finder から `.sspj` をウィンドウへドラッグ＆ドロップします（ドラッグ中は中ほどの枠が光ります）。ウィンドウの **Output Folder**（既定は `Assets/ssab_generated/<sspj の名前>/`）に変換されます（ウィンドウでの変換は Windows と macOS のエディタで動作します。Linux のエディタでは代わりに `ssconverter-cli` を使ってください。[各種コンバート機能と CI/CD](./docs/ja/workflow/import.md) を参照）。
+1. **Edit > Project Settings > Package Manager** で、**Scoped Registries** の一覧の下にある **＋** を押し、Name に `npmjs`（任意の名前で構いません）、URL に `https://registry.npmjs.org`、Scope(s) に `jp.co.cri-mw` を入力して **Save** を押します。
+
+   ![Project Settings の Package Manager のページで、Scoped Registries に新しい項目（Name は npmjs、URL は https://registry.npmjs.org、Scope(s) は jp.co.cri-mw）を入力したところ。一覧の下の ＋ と Save ボタンを枠で囲んでいる。](./docs/ja/assets/install-scoped-registry.webp)
+
+2. **Window > Package Manager** の **＋ > Install package by name...** を選び、`jp.co.cri-mw.spritestudio.ssplayer-unity` を入力して **Install** を押します。バージョンを空にすると最新のバージョンが入ります。
+
+### tarball から
+
+[`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz)（恒久リンク・常に最新リリース）をダウンロードし、**Window > Package Manager** の **＋ > Install package from tarball...** でそのファイルを選びます。
+
+*(「Install package from git URL...」では導入できません。ネイティブバイナリはリリースのパッケージにのみ同梱されるためです。)*
+
+## 🚀 クイックスタート
+
+対応するのは **SpriteStudio 7.6 以上**で作成されたプロジェクトです。
+
+1. **インポート**: Unity メニューから **Window > SpriteStudio > Importer** を開き、エクスプローラーや Finder から `.sspj` をウィンドウへドラッグ＆ドロップします（ドラッグ中は中ほどの枠が光ります）。ウィンドウの **Output Folder**（既定は `Assets/ssab_generated/<sspj の名前>/`）に変換されます（ウィンドウでの変換は Windows と macOS のエディタで動作します。Linux のエディタでは代わりに `ssconverter-cli` を使ってください。[各種コンバート機能と CI/CD](./docs/ja/workflow/import.md) を参照）。
 
    ```
    Ringo/                       ← SpriteStudio のプロジェクト（ディスク上のどこでも可）
@@ -58,7 +71,7 @@
                └── …
    ```
 
-3. **配置**: `SpriteStudioAnimeAsset`（上の `Ringo.ssab`）を Project ウィンドウから Hierarchy（または Scene ビュー）へドラッグ＆ドロップし、**SpriteStudioPlayer**（ワールド空間）または **SpriteStudioGraphic (Canvas UI)** を選びます。**Animation Name** にはアセットの最初のアニメーションが入っています。別のものにするならリストから選び、再生します。
+2. **配置**: `SpriteStudioAnimeAsset`（上の `Ringo.ssab`）を Project ウィンドウから Hierarchy（または Scene ビュー）へドラッグ＆ドロップし、**SpriteStudioPlayer**（ワールド空間）または **SpriteStudioGraphic (Canvas UI)** を選びます。**Animation Name** にはアセットの最初のアニメーションが入っています。別のものにするならリストから選び、再生します。
 
 SpriteStudio のデータが手元に無くても始められます。[公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo)、エフェクトを含むものなら [パーティクル](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) が手頃です。自分のアニメーションを作るには SpriteStudio 本体を使います（[製品サイト](https://www.webtech.co.jp/spritestudio/)）。
 

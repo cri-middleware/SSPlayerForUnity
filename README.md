@@ -28,21 +28,34 @@ For detailed instructions, see the documents in the `docs/` folder — structure
 - [**For AI assistants**](https://cri-middleware.github.io/SSPlayerForUnity/llms.txt) — these docs as Markdown: `llms.txt` indexes the pages and `llms-full.txt` holds all of them in one file; the installed package carries the same pages in its `Documentation~/` folder
 - [**SpriteStudio Docs (portal)**](https://cri-middleware.github.io/SpriteStudio-Docs/) — the SDK and every official player in one place, with a [plugin](https://cri-middleware.github.io/SpriteStudio-Docs/ai/) that tells your coding assistant about SpriteStudio
 
-## 🚀 Quick Start
+## 📦 Installation
 
 **Using it in your game?** Read on — install the package, drag a `.sspj` onto the SS Importer, place a component.
 Everything after that (scripting, events, per-part overrides, Timeline) is the same path further in, in the
 [documentation](./docs/en/index.md).
 **Working on the Player, or the Rust runtime under it?** [CONTRIBUTING.md](./CONTRIBUTING.md), the [Build Guide](./docs/en/development/build.md) — which also covers using a changed package in a project and checking it in Unity — and [How the Player Is Put Together](./docs/en/development/architecture.md) for the layers and the reasons that span files.
 
-This player supports Unity 6.3 LTS and later, and works in both URP and BRP. Projects have to be authored in **SpriteStudio 7.6 or later**.
+This player supports Unity 6.3 LTS and later, and works in both URP and BRP. The same package is published in two places: **install it from either one**, npm or a tarball. The [Installation Guide](./docs/en/setup/install.md) has both in full.
 
-1. **Install** the same package from either place (the [Installation Guide](./docs/en/setup/install.md) has the steps):
-   - **From npm**: In **Edit > Project Settings > Package Manager**, add `https://registry.npmjs.org` as a scoped registry for `jp.co.cri-mw`. Then, in **Window > Package Manager**, choose **＋ > Install package by name...** and enter `jp.co.cri-mw.spritestudio.ssplayer-unity` with a version from [its versions on npm](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity?activeTab=versions).
-   - **From a tarball**: Download [`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz) (a stable link to the latest release), then, in **Window > Package Manager**, choose **＋ > Install package from tarball...** and pick the file.
+### From npm
 
-   *(Package Manager's "Install package from git URL..." does not work for this package, since the native binaries ship only in the released package.)*
-2. **Import**: Open **Window > SpriteStudio > Importer** from the Unity menu, and drag your `.sspj` onto the window from Explorer or Finder — the box in the middle lights up while you drag. It is converted into the window's **Output Folder**, `Assets/ssab_generated/<sspj name>/` by default (the window converts on Windows and macOS Editors; on a Linux Editor, use `ssconverter-cli` instead — see [Conversion Features and CI/CD](./docs/en/workflow/import.md)):
+1. In **Edit > Project Settings > Package Manager**, click the **＋** below the **Scoped Registries** list, enter Name `npmjs` (any name will do), URL `https://registry.npmjs.org` and Scope(s) `jp.co.cri-mw`, and click **Save**.
+
+   ![The Package Manager page of Project Settings with a new scoped registry filled in: Name npmjs, URL https://registry.npmjs.org, Scope(s) jp.co.cri-mw. The ＋ below the list and the Save button are outlined.](./docs/en/assets/install-scoped-registry.webp)
+
+2. In **Window > Package Manager**, choose **＋ > Install package by name...**, enter `jp.co.cri-mw.spritestudio.ssplayer-unity` and click **Install**. With the version left empty, it installs the latest.
+
+### From a tarball
+
+Download [`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz) (a stable link to the latest release), then, in **Window > Package Manager**, choose **＋ > Install package from tarball...** and pick the file.
+
+*(Package Manager's "Install package from git URL..." does not work for this package, since the native binaries ship only in the released package.)*
+
+## 🚀 Quick Start
+
+Projects have to be authored in **SpriteStudio 7.6 or later**.
+
+1. **Import**: Open **Window > SpriteStudio > Importer** from the Unity menu, and drag your `.sspj` onto the window from Explorer or Finder — the box in the middle lights up while you drag. It is converted into the window's **Output Folder**, `Assets/ssab_generated/<sspj name>/` by default (the window converts on Windows and macOS Editors; on a Linux Editor, use `ssconverter-cli` instead — see [Conversion Features and CI/CD](./docs/en/workflow/import.md)):
 
    ```
    Ringo/                       ← your SpriteStudio project, anywhere on disk
@@ -60,7 +73,7 @@ This player supports Unity 6.3 LTS and later, and works in both URP and BRP. Pro
                └── …
    ```
 
-3. **Place**: Drag the `SpriteStudioAnimeAsset` (`Ringo.ssab` above) from the Project window into the Hierarchy (or Scene view), and pick **SpriteStudioPlayer** (world space) or **SpriteStudioGraphic (Canvas UI)**. **Animation Name** starts on the asset's first animation; pick another from its list if you like, and press Play.
+2. **Place**: Drag the `SpriteStudioAnimeAsset` (`Ringo.ssab` above) from the Project window into the Hierarchy (or Scene view), and pick **SpriteStudioPlayer** (world space) or **SpriteStudioGraphic (Canvas UI)**. **Animation Name** starts on the asset's first animation; pick another from its list if you like, and press Play.
 
 No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — the page is in Japanese, the downloads are not. [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character to start with, and [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) a good one for effects. To make your own, you use SpriteStudio itself — see [its site](https://www.webtech.co.jp/eng/spritestudio/).
 

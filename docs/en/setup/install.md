@@ -44,12 +44,17 @@ This is the easiest and most reliable method. It uses the precompiled package ea
 
 The package is on npm as [`jp.co.cri-mw.spritestudio.ssplayer-unity`](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity). Register npm once per project as the registry for the `jp.co.cri-mw` scope, then install the package by name.
 
-1. Open **Edit > Project Settings > Package Manager**, add an entry under **Scoped Registries**, and save it:
-   - **Name**: `npmjs` (any name will do)
-   - **URL**: `https://registry.npmjs.org`
-   - **Scope(s)**: `jp.co.cri-mw`
+1. Open **Edit > Project Settings > Package Manager**. Under **Scoped Registries**, click the **＋** below the list, fill in the entry, and click **Save**:
+    - **Name**: `npmjs` (any name will do)
+    - **URL**: `https://registry.npmjs.org`
+    - **Scope(s)**: `jp.co.cri-mw`
+
+    ![The Package Manager page of Project Settings with a new scoped registry filled in: Name npmjs, URL https://registry.npmjs.org, Scope(s) jp.co.cri-mw. The ＋ below the list and the Save button are outlined.](../assets/install-scoped-registry.webp)
+
 2. Open **Window > Package Manager**, click the **＋** button in the top left, and select **Install package by name...**.
-3. Enter `jp.co.cri-mw.spritestudio.ssplayer-unity` as the name and the version to install, then click **Install**. The [versions on npm](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity?activeTab=versions) are the ones on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases).
+3. Enter `jp.co.cri-mw.spritestudio.ssplayer-unity` as the name and click **Install**. With **Version** left empty, Package Manager installs the latest version; to pick one, enter it from the [versions on npm](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity?activeTab=versions), which are the ones on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases).
+
+    ![The Package Manager window with Install package by name open from the ＋ menu: the name jp.co.cri-mw.spritestudio.ssplayer-unity entered, Version left empty, and the Install button outlined. npmjs is listed under My Registries.](../assets/install-by-name.webp)
 
 The same two settings can go into `Packages/manifest.json` instead, beside the entries already there, with `X.Y.Z` replaced by the version to install:
 
@@ -71,8 +76,8 @@ The same two settings can go into `Packages/manifest.json` instead, beside the e
 ### From a tarball
 
 1. Download the package tarball. The stable link below always points to the latest release:
-   - [`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz)
-   - To pick a specific version instead, download the `.tgz` asset from the [GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) page.
+    - [`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz)
+    - To pick a specific version instead, download the `.tgz` asset from the [GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) page.
 2. Open **Window > Package Manager** from the Unity menu.
 3. Click the **＋** button in the top left, select **Install package from tarball...**, and choose the downloaded file.
 
