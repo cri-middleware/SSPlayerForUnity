@@ -10,7 +10,13 @@ Plays animations made with [SpriteStudio](https://www.webtech.co.jp/eng/spritest
 
 ## Install
 
-In **Edit > Project Settings > Package Manager**, add `https://registry.npmjs.org` as a scoped registry for `jp.co.cri-mw`, then install `jp.co.cri-mw.spritestudio.ssplayer-unity` with Package Manager's **Install package by name...**. The [Installation Guide](https://cri-middleware.github.io/SSPlayerForUnity/setup/install/) has the steps, and the tarball from GitHub Releases as the other route. *(Package Manager's "Install package from git URL..." does not work for this package, since the native binaries ship only in the released package.)*
+1. In **Edit > Project Settings > Package Manager**, click the **＋** below the **Scoped Registries** list, enter Name `npmjs` (any name will do), URL `https://registry.npmjs.org` and Scope(s) `jp.co.cri-mw`, and click **Save**.
+
+   ![The Package Manager page of Project Settings with a new scoped registry filled in: Name npmjs, URL https://registry.npmjs.org, Scope(s) jp.co.cri-mw. The ＋ below the list and the Save button are outlined.](https://raw.githubusercontent.com/cri-middleware/SSPlayerForUnity/HEAD/docs/en/assets/install-scoped-registry.webp)
+
+2. In **Window > Package Manager**, choose **＋ > Install package by name...**, enter `jp.co.cri-mw.spritestudio.ssplayer-unity` and click **Install**. With the version left empty, it installs the latest.
+
+The [Installation Guide](https://cri-middleware.github.io/SSPlayerForUnity/setup/install/) has the steps in full, and the tarball from GitHub Releases as the other route. *(Package Manager's "Install package from git URL..." does not work for this package, since the native binaries ship only in the released package.)*
 
 ## First frame
 
