@@ -187,7 +187,6 @@ jobs:
           # The ref this was dispatched from, which the decision above has
           # established is a v* tag — the same string build-release.sh reported.
           tag_name: ${{ github.ref_name }}
-          name: SpriteStudio Player for Unity ${{ github.ref_name }}
           draft: true
           prerelease: ${{ steps.channel.outputs.channel == 'prerelease' }}
           generate_release_notes: true
