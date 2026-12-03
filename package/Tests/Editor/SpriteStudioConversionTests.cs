@@ -23,6 +23,13 @@ namespace SpriteStudio.Editor.Tests
             }
             Directory.CreateDirectory(outDir);
 
+            // The Console says the conversion started, then names each binary written and what it holds, as
+            // ssconverter-cli does: a reader polling it learns both the asset to load and its animations.
+            LogAssert.Expect(LogType.Log, new System.Text.RegularExpressions.Regex(
+                @"^\[SSPlayer\] Converting .*Ringo\.sspj \.\.\.$"));
+            LogAssert.Expect(LogType.Log, new System.Text.RegularExpressions.Regex(
+                @"^\[SSPlayer\] Wrote .*Ringo\.ssab \(animations: .*\bwalk\b.*\)$"));
+
             // Call SpriteStudioConversionRunner directly
             SpriteStudioConversionRunner.Enqueue(sspjPath, outDir);
 

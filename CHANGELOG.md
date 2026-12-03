@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **A wrong animation name is answered with the right ones.** The warning now ends with the animations the asset has: `It has 'attack1', 'attack2', …`.
+- **The Console follows a conversion.** Each `.sspj` logs `Converting <path> ...` as it starts, and each binary written logs `Wrote <path> (animations: …)`, the line `ssconverter-cli` prints, with the path as an asset path when it is in the project.
 
 ## [7.0.0-beta.1] - 2026-11-18
 

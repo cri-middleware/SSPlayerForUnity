@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -47,6 +49,39 @@ namespace SpriteStudio.Editor
         private static int _succeeded;
         private static int _failed;
         private static bool _canceled;
+
+        // The converter's log, which runs on its worker threads. Only its "Wrote <path> (animations: ...)" lines
+        // reach the Console -- one per binary, the line ssconverter-cli prints too, naming the asset to load and
+        // what a player can be asked to play in it. Its progress lines (one per copied texture) stay out.
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private unsafe delegate void ConverterLog(byte* message);
+
+        // Static, so the collector never frees the delegate a running conversion calls back into.
+        private static readonly unsafe ConverterLog _onConverterLog = OnConverterLog;
+        private static readonly IntPtr _onConverterLogPtr = Marshal.GetFunctionPointerForDelegate(_onConverterLog);
+        private static readonly ConcurrentQueue<string> _writtenLines = new ConcurrentQueue<string>();
+
+        [AOT.MonoPInvokeCallback(typeof(ConverterLog))]
+        private static unsafe void OnConverterLog(byte* message)
+        {
+            // The message lives only for this call. The Console is the main thread's (LogWrittenLines).
+            string line = Marshal.PtrToStringUTF8((IntPtr)message);
+            if (line != null && line.StartsWith("Wrote ", StringComparison.Ordinal)) _writtenLines.Enqueue(line);
+        }
+
+        // The converter names the output by its full path; under the project it is the asset path a script or
+        // an Editor tool loads it by.
+        private static void LogWrittenLines()
+        {
+            if (_writtenLines.IsEmpty) return; // Poll calls this every editor frame
+            string project = Path.GetDirectoryName(Application.dataPath) + Path.DirectorySeparatorChar;
+            string prefix = "Wrote " + project;
+            while (_writtenLines.TryDequeue(out var line))
+            {
+                if (line.StartsWith(prefix, StringComparison.Ordinal)) line = "Wrote " + line.Substring(prefix.Length);
+                Debug.Log($"[SSPlayer] {line}");
+            }
+        }
 
         /// <summary>
         /// Raised on the main thread once per job that has finished, with the .sspj and whether it converted.
@@ -208,8 +243,12 @@ namespace SpriteStudio.Editor
                     fixed (byte* sspjPtr = sspjBytes)
                     fixed (byte* outDirPtr = outDirBytes)
                     {
-                        SpriteStudio.SsConverter.NativeMethods.ss_converter_convert(context, sspjPtr, outDirPtr, false, null);
+                        SpriteStudio.SsConverter.NativeMethods.ss_converter_convert(context, sspjPtr, outDirPtr, false,
+                            (delegate* unmanaged[Cdecl]<byte*, void>)(void*)_onConverterLogPtr);
                     }
+                    // Said when it starts: the conversion runs past an asset refresh, and a reader of the
+                    // Console would otherwise see nothing until it is over.
+                    Debug.Log($"[SSPlayer] Converting {job.SspjPath} ...");
 
                     _active.Add(new Active
                     {
@@ -283,6 +322,9 @@ namespace SpriteStudio.Editor
                     anyCompleted = true;
                 }
             }
+
+            // A job seen finished above has logged all it will, so its lines come before Finish's tally.
+            LogWrittenLines();
 
             if (outcomes != null)
             {
