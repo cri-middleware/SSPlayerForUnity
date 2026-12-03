@@ -227,7 +227,8 @@ jobs:
       # checked, signed, since a run from a v* tag stops at its first step
       # without the signing secrets. npm lists a staged version only once it is
       # approved, so staging one again is refused with a 409, which is skipped
-      # like a version npm already has.
+      # like a version npm already has. The tarball's path starts with ./: npm
+      # reads `release-dist/<file>` as a GitHub `owner/repo` and fetches it with git.
       - name: Stage on npm
         if: startsWith(github.ref, 'refs/tags/v') && inputs.publish_npm
         run: |
@@ -239,7 +240,7 @@ jobs:
             exit 0
           fi
           dist_tag="$(scripts/npm-dist-tag.sh "$package" "$version")"
-          if ! out="$(npm stage publish "release-dist/${package}-${version}.tgz" --tag "$dist_tag" 2>&1)"; then
+          if ! out="$(npm stage publish "./release-dist/${package}-${version}.tgz" --tag "$dist_tag" 2>&1)"; then
             echo "$out"
             if grep -qE "409 Conflict.*previously (published|staged) version \"${version}\"" <<< "$out"; then
               echo "::notice::${package}@${version} is already staged — skipped."
