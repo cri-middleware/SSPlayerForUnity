@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **An asset assigned from a script in Edit mode is previewed.** Assigning `AnimeAsset` through the property loaded the asset, but `SpriteStudioPlayer` went on showing the previous asset's frame and `SpriteStudioGraphic` showed nothing, until something else redrew them. The Inspector was not affected.
+- **Edit mode reports an animation the asset does not have.** The preview stayed as it was with nothing in the Console; it now logs the warning Play mode logs.
+
 ### Changed
 - **A wrong animation name is answered with the right ones.** The warning now ends with the animations the asset has: `It has 'attack1', 'attack2', …`.
 
