@@ -341,16 +341,6 @@ namespace SpriteStudio.Editor
             }
         }
 
-        /// <summary>
-        /// Converts one .sspj into the Output Folder without prompting. Called when a .sspj inside the project
-        /// is imported. A reconvert anchored on an existing .ssab goes to <see cref="SpriteStudioImporter.ReconvertInto"/>
-        /// instead, so that it writes back into the folder that .ssab lives in.
-        /// </summary>
-        public static void RunConvertDirect(string sspjPath)
-        {
-            SpriteStudioImporter.ImportPaths(new[] { sspjPath }, interactive: false);
-        }
-
         private void RunConvert(string sspjPath)
         {
             SpriteStudioImporter.ImportPaths(new[] { sspjPath });

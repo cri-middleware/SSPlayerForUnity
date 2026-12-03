@@ -4,7 +4,7 @@ Maintainers only. Contributors do not run any of this — see [CONTRIBUTING.md](
 
 ## Cutting a release
 
-Anyone with the Write role on this repository can cut a release: every step is a branch, a pull request, a tag, a workflow run or a Release, and the signing credentials are GitHub Actions secrets, so nothing depends on whose machine runs it beyond the checks in step 3 that need Unity. You need `git`, `gh` 2.87 or later (run `gh auth login` once) and Node.js, plus Unity for those checks and, for step 6, an npm account with 2FA that can publish the package. The repository needs GitHub Pages enabled with GitHub Actions as its source, and a `v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash. Steps 1, 4 and 8 switch branches, so run them in a checkout of their own — a clone, or one made with `git worktree add` — not in one where other work is going on.
+Anyone with the Write role on this repository can cut a release: every step is a branch, a pull request, a tag, a workflow run or a Release, and the signing credentials are GitHub Actions secrets, so nothing depends on whose machine runs it beyond the checks in step 3 that need Unity. You need `git`, `gh` 2.87 or later (run `gh auth login` once) and Node.js, plus Unity for those checks and, for steps 5 and 6, an npm account with 2FA that owns the package. The repository needs GitHub Pages enabled with GitHub Actions as its source, and a `v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. The package on npm needs a trusted publisher for this repository's `release.yml`, allowed to stage, which an owner of the package sets up (step 5). The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash. Steps 1, 4 and 8 switch branches, so run them in a checkout of their own — a clone, or one made with `git worktree add` — not in one where other work is going on.
 
 A release is a tag on `main`, pushed first and built second. The version is written in one place, `version` in `package/package.json` (semver, `7.0.0-beta.1` for a prerelease): `scripts/release-version.sh` prints it, the tag is `v` followed by it, and the release build refuses a tag that disagrees, since the tarball is named after it. The SDK it ships is pinned on its own, in `scripts/SDK_VERSION.txt`. Branches follow git-flow: `develop` integrates, `main` holds released commits only, and `release/X.Y` lives for one release — cut from `develop` when the release ships `develop`'s work, or from the line's latest tag when it ships only fixes on top of it, and deleted once the release is out.
 
@@ -12,7 +12,7 @@ Unity 6.3's Package Manager checks every package for a signature, so a release's
 
 Every block runs as written in a new shell: it works out what it needs from the checkout, git and GitHub. One value is set by hand: the version being released, written `<version>` in steps 1 and 2 — fill it in, as in `7.0.1`. Left as it is, the line stops with a syntax error. A value that would not stop a command by itself when empty is read as `${VAR:?}`: an empty `RUN` would let the signing check in step 3 print nothing and pass.
 
-An agent can run every block, but five things are a person's: sorting the scan's summary in step 3; the checks in Unity in step 3, which no CI can run; the merge in step 4, which puts the release on `main`; step 6, which puts the version on npm for good; and step 7, which publishes the Release for good.
+An agent can run every block, but five things are a person's: sorting the scan's summary in step 3; the checks in Unity in step 3, which no CI can run; the merge in step 4, which puts the release on `main`; the 2FA npm asks for in steps 5 and 6, the last of which makes the version public for good; and step 7, which publishes the Release for good.
 
 ### 1. Branch
 
@@ -77,7 +77,7 @@ git push origin "${BRANCH:?}" &&
   ! gh run view "${RUN:?}" --log | grep -E 'not set|Skipping' | grep -v 'echo '   # must print nothing
 ```
 
-A missing signing secret fails the run at its first step, which names the secret, here and in step 5. No change on the branch fixes that: the signing secrets, `UNITY_ORGANIZATION_ID` and the UPM service account's key, are not reaching this repository. An admin of the repository or the organization provides them, and on GitHub Free organization secrets cannot reach a private repository. Dispatch again once they do. The block's last command also reads the log for a tarball packed unsigned, here and in step 5, and must print nothing.
+A missing signing secret fails the run at its first step, which names the secret, here and in step 5. No change on the branch fixes that: the signing secrets, `UNITY_ORGANIZATION_ID` and the UPM service account's key, are not reaching this repository. An admin of the repository or the organization provides them. Dispatch again once they do. The block's last command also reads the log for a tarball packed unsigned, here and in step 5, and must print nothing.
 
 **A person runs these two checks**, on the branch, since no CI has Unity: the test suite (`scripts/run-tests.sh`, as [CONTRIBUTING.md](./CONTRIBUTING.md) describes), and installing the QA tarball from `qa/<run-id>/` into a project through **Window > Package Manager > + > Install package from tarball...**.
 
@@ -122,7 +122,15 @@ git switch main && git pull --ff-only &&
 
 ### 5. Build the Release
 
-Dispatch from the tag on `main`. The run builds again and creates a **draft** Release named `SpriteStudio Player for Unity <tag>`, carrying the tarballs, `SHA256SUMS` and generated notes; nothing is public yet. A tag that already has a Release, draft or published, keeps it as it is: the run builds, says so in a notice and creates nothing, so delete a draft before dispatching again ([Undoing a release](#undoing-a-release)). With `-f upload_release=false` a run from the tag only builds, its files kept on the run. The block's last command checks the signing as in step 3.
+Dispatch from the tag on `main`. The run builds again and creates a **draft** Release carrying the tarballs, `SHA256SUMS` and generated notes, then stages the signed tarball on npm under the dist-tag `scripts/npm-dist-tag.sh` picks, where it waits for step 6; nothing is public yet. A tag that already has a Release, draft or published, keeps it as it is: the run builds, says so in a notice and creates nothing, so delete a draft before dispatching again ([Undoing a release](#undoing-a-release)). A version npm already has, staged or published, is skipped. The two inputs are independent: `-f upload_release=false` stages on npm without touching the Release, `-f publish_npm=false` drafts the Release and stages nothing, and with both off a run from the tag only builds, its files kept on the run.
+
+npm trusts the run through the package's trusted publisher. When the package has none, an owner of the package sets one up just before dispatching, with the first block, which asks for 2FA as step 6 does; one that no publish has used lapses within days. A **Stage on npm** that fails with E401 or E404 means npm did not trust the run: set it up, delete the draft ([Undoing a release](#undoing-a-release)) so that the run stages the same tarball it drafts, and dispatch again.
+
+```bash
+npm trust github jp.co.cri-mw.spritestudio.ssplayer-unity --file release.yml --repo cri-middleware/SSPlayerForUnity --allow-stage-publish --yes
+```
+
+The second block dispatches, and its last command checks the signing as in step 3.
 
 ```bash
 git fetch origin --tags
@@ -132,14 +140,27 @@ RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true | sed 
   ! gh run view "${RUN:?}" --log | grep -E 'not set|Skipping' | grep -v 'echo '   # must print nothing
 ```
 
-### 6. Publish to npm
+### 6. Approve on npm
 
-**A person runs this step**: `npm login` and the publish ask for a 2FA code, and a version on npm is permanent — npm never lets its number be used again. The package goes to npm as the very tarball on the draft, which `release.yml` packed and signed: the block prints the signature's path inside it, and publishes nothing when there is none, as in a tarball packed anywhere else. It goes before the Release is published, so that by the time the Release announces the version, a project can install it. Its name has no scope, since a Unity package name cannot carry one; a project reaches it through a scoped registry for `jp.co.cri-mw` at `https://registry.npmjs.org`. `scripts/npm-dist-tag.sh` picks the dist-tag: `latest` for a full release, and for a prerelease while the package's `latest` is not yet a full release; the prerelease's word (`beta`, `rc`) after that. `release.yml` publishes nothing to npm.
+**A person runs this step**: approving asks for a 2FA code, and a version npm makes public is permanent — npm never lets its number be used again. Open the draft on the [Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) page and look inside the tarball first, the one the run staged: the block prints the signature's path inside it, and until npm makes the version public, a fault is undone by deleting the draft and rejecting what was staged ([Undoing a release](#undoing-a-release)). npm reviews a staged version before it can be approved: `npm stage list` shows it as `validating` for some minutes, then `staged`, and approving it before then fails with E409 after the 2FA. Approve before the Release is published, so that by the time the Release announces the version, a project can install it; approving applies the dist-tag it was staged under. Its name has no scope, since a Unity package name cannot carry one; a project reaches it through a scoped registry for `jp.co.cri-mw` at `https://registry.npmjs.org`. The blocks read the tag at `HEAD`, the commit just tagged.
 
 ```bash
 npm login                                         # once
 git fetch origin --tags
-TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
+TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
+F="$(mktemp -d)/jp.co.cri-mw.spritestudio.ssplayer-unity-${TAG#v}.tgz"
+gh release download "${TAG:?}" -p "${F##*/}" -D "${F%/*}" &&
+  tar -tzf "$F" | grep '\.attestation\.p7m$'        # the signature
+npm stage list jp.co.cri-mw.spritestudio.ssplayer-unity   # the staged version, its stage id and status
+npm stage approve <stage-id>
+npm view jp.co.cri-mw.spritestudio.ssplayer-unity dist-tags   # the version just approved, under its dist-tag
+```
+
+A release the run did not stage — one dispatched with `publish_npm=false`, or one whose **Stage on npm** failed and was not dispatched again — is published by hand instead, from the draft's tarball. `scripts/npm-dist-tag.sh` picks the dist-tag: `latest` for a full release, and for a prerelease while the package's `latest` is not yet a full release; the prerelease's word (`beta`, `rc`) after that. The block publishes nothing when the tarball carries no signature.
+
+```bash
+git fetch origin --tags
+TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
 VERSION=${TAG#v}
 DIST=$(scripts/npm-dist-tag.sh jp.co.cri-mw.spritestudio.ssplayer-unity "$VERSION")
 F="$(mktemp -d)/jp.co.cri-mw.spritestudio.ssplayer-unity-$VERSION.tgz"
@@ -187,7 +208,7 @@ Fixes go to the latest release (SECURITY.md). When one has to reach an earlier l
 
 1. **Steps 1 to 3, without the pull request.** Step 1's patch block cuts `release/X.Y` from the line's latest tag. Commit or cherry-pick the fix onto it, set the version and date its changelog section as step 2 does, and run step 3 but leave out its `gh pr create`: nothing of this line goes into `main`.
 2. **The tag goes on the branch.** Once step 3's runs are green, the first block below tags the head of `release/X.Y`.
-3. **Build it, and publish it as an earlier line.** `scripts/release-channel.sh` calls the release `old`: the draft is not a pre-release, its generated notes start from the full release before it in that line, and `pages.yml` deploys nothing for it. Publish it to npm with the third block: `scripts/npm-dist-tag.sh` puts it under `latest-X.Y`, since npm's `latest` is a newer full release, so a bare install keeps getting the newest. Publish the Release with the last block, not from the Releases page, whose default would make it Latest.
+3. **Build it, and publish it as an earlier line.** `scripts/release-channel.sh` calls the release `old`: the draft is not a pre-release, its generated notes start from the full release before it in that line, and `pages.yml` deploys nothing for it. The run stages it on npm under `latest-X.Y`, which `scripts/npm-dist-tag.sh` picks since npm's `latest` is a newer full release, so a bare install keeps getting the newest; approve it as step 6 does. Publish the Release with the last block, not from the Releases page, whose default would make it Latest.
 4. **No merge back.** Cherry-pick the fix onto `develop` if it still needs it; the last block deletes `release/X.Y`.
 
 ```bash
@@ -206,19 +227,6 @@ RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true | sed 
 ```
 
 ```bash
-npm login                                         # once
-git fetch origin --tags
-TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
-VERSION=${TAG#v}
-DIST=$(scripts/npm-dist-tag.sh jp.co.cri-mw.spritestudio.ssplayer-unity "$VERSION")
-F="$(mktemp -d)/jp.co.cri-mw.spritestudio.ssplayer-unity-$VERSION.tgz"
-gh release download "${TAG:?}" -p "${F##*/}" -D "${F%/*}" &&
-  tar -tzf "$F" | grep '\.attestation\.p7m$' &&     # the signature: nothing printed, nothing published
-  npm publish "$F" --tag "${DIST:?}"
-npm view jp.co.cri-mw.spritestudio.ssplayer-unity dist-tags
-```
-
-```bash
 git fetch origin --tags
 TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
 BRANCH=$(git branch --show-current | grep '^release/')
@@ -228,7 +236,7 @@ gh release edit "${TAG:?}" --draft=false --latest=false &&
 
 ## Undoing a release
 
-Until step 6 puts the version on npm, a release can be undone. The draft goes first, if the run made one:
+Until step 6 makes the version public on npm, a release can be undone. The draft goes first, if the run made one:
 
 ```bash
 git fetch origin --tags
@@ -236,7 +244,12 @@ TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
 gh release delete "${TAG:?}" --yes
 ```
 
-A run that failed for a transient reason is then dispatched again from the same tag, with step 5's block. A fault that needs new commits takes the tag down too, on GitHub and here; then fix it on the branch — restore it from its pull request if it was deleted — and go back to step 3.
+A run that failed for a transient reason is then dispatched again from the same tag, with step 5's second block. A fault that needs new commits takes down what the run staged, which a person rejects with 2FA, and the tag, on GitHub and here; then fix it on the branch — restore it from its pull request if it was deleted — and go back to step 3.
+
+```bash
+npm stage list jp.co.cri-mw.spritestudio.ssplayer-unity   # the staged version and its stage id
+npm stage reject <stage-id>
+```
 
 ```bash
 git fetch origin --tags
@@ -244,7 +257,7 @@ TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
 git push origin ":refs/tags/${TAG:?}" && git tag -d "${TAG:?}"
 ```
 
-**Once on npm, a version is permanent**, and so are a published Release's tag and assets — users have the tarball, and the version Package Manager shows names it — so a fix is a new patch version.
+**Once public on npm, a version is permanent**, whether approved or published by hand, and so are a published Release's tag and assets — users have the tarball, and the version Package Manager shows names it — so a fix is a new patch version. A version that is only staged is not public yet, and rejecting it removes it.
 
 ## When the SDK's platforms change
 
@@ -273,7 +286,7 @@ It checks twice, for different failures. **Before packing:** every plugin direct
 
 ## リリースの手順
 
-このリポジトリの Write ロールを持つ人なら誰でもリリースできます。どの手順もブランチ・プルリクエスト・タグ・ワークフローの実行・Release のいずれかで、署名の資格情報は GitHub Actions の Secret なので、Unity が要る手順 3 の確認を除けば、誰の手元で実行しても結果は変わりません。必要なのは `git`、`gh` 2.87 以降（最初に一度 `gh auth login`）、Node.js で、その確認には Unity が、手順 6 にはパッケージを publish できる 2FA 付きの npm アカウントが要ります。リポジトリ側では、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。手順 1・4・8 はブランチを切り替えるので、ほかの作業をしていない専用のチェックアウト（クローンか、`git worktree add` で作ったもの）で実行してください。
+このリポジトリの Write ロールを持つ人なら誰でもリリースできます。どの手順もブランチ・プルリクエスト・タグ・ワークフローの実行・Release のいずれかで、署名の資格情報は GitHub Actions の Secret なので、Unity が要る手順 3 の確認を除けば、誰の手元で実行しても結果は変わりません。必要なのは `git`、`gh` 2.87 以降（最初に一度 `gh auth login`）、Node.js で、その確認には Unity が、手順 5 と 6 にはパッケージを所有する 2FA 付きの npm アカウントが要ります。リポジトリ側では、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。npm 側では、パッケージに、このリポジトリの `release.yml` を trusted publisher として登録し、stage を許可しておきます。登録はパッケージの owner が行います（手順 5）。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。手順 1・4・8 はブランチを切り替えるので、ほかの作業をしていない専用のチェックアウト（クローンか、`git worktree add` で作ったもの）で実行してください。
 
 リリースは `main` 上のタグです。先にタグを push し、ビルドはその後です。バージョンが書かれているのは `package/package.json` の `version` の 1 か所だけで（semver。プレリリースは `7.0.0-beta.1`）、`scripts/release-version.sh` がそれを出力し、タグはその頭に `v` を付けたものです。tarball の名前がこの値で決まるため、食い違うタグはリリースビルドが拒否します。同梱する SDK のバージョンはこれとは別で、`scripts/SDK_VERSION.txt` で固定します。ブランチは git-flow です。`develop` が統合ブランチで、`main` にはリリース済みのコミットだけが入ります。`release/X.Y` は 1 回のリリースの間だけ使います。`develop` の作業を出すリリースなら `develop` から、タグの上に修正だけを載せるリリースならその系統の最新のタグから切り、リリースが済んだら消します。
 
@@ -281,7 +294,7 @@ Unity 6.3 の Package Manager はすべてのパッケージの署名を確か�
 
 どのブロックも、新しいシェルで書かれたとおりに実行できます。必要なものはチェックアウト・git・GitHub から求めます。手で設定する値は 1 つで、リリースするバージョンを手順 1 と 2 の `<version>` に `7.0.1` のように埋めます。埋めずに実行すると、その行は構文エラーで止まります。空でもそれだけでは止まらない値は `${VAR:?}` で読みます。`RUN` が空だと、手順 3 の署名の確認が何も出力せずに通ってしまうためです。
 
-どのブロックもエージェントに実行させられますが、5 つのことは人が行います。手順 3 の検査の一覧の仕分け、どの CI でも実行できない手順 3 の Unity での確認、リリースを `main` に入れる手順 4 のマージ、取り消せない npm への公開を行う手順 6、同じく取り消せない Release の公開を行う手順 7 です。
+どのブロックもエージェントに実行させられますが、5 つのことは人が行います。手順 3 の検査の一覧の仕分け、どの CI でも実行できない手順 3 の Unity での確認、リリースを `main` に入れる手順 4 のマージ、手順 5 と 6 で npm が求める 2FA（手順 6 のものは取り消せない公開になります）、同じく取り消せない Release の公開を行う手順 7 です。
 
 ### 1. ブランチ
 
@@ -346,7 +359,7 @@ git push origin "${BRANCH:?}" &&
   ! gh run view "${RUN:?}" --log | grep -E 'not set|Skipping' | grep -v 'echo '   # 何も出力されないこと
 ```
 
-署名の Secret が欠けていると、この run も手順 5 の run も、最初のステップで欠けている Secret の名前を出して失敗します。ブランチをどう変えても直りません。署名用の Secret（`UNITY_ORGANIZATION_ID` と UPM のサービスアカウントのキー）がこのリポジトリに届いていません。届けるのはリポジトリか組織の admin で、GitHub Free では組織の Secret は private のリポジトリに届けられません。届くようになったら実行し直してください。ブロックの最後のコマンドも、tarball が署名なしで作られていないかをログで確かめるもので、ここでも手順 5 でも何も出力されてはいけません。
+署名の Secret が欠けていると、この run も手順 5 の run も、最初のステップで欠けている Secret の名前を出して失敗します。ブランチをどう変えても直りません。署名用の Secret（`UNITY_ORGANIZATION_ID` と UPM のサービスアカウントのキー）がこのリポジトリに届いていません。届けるのはリポジトリか組織の admin です。届くようになったら実行し直してください。ブロックの最後のコマンドも、tarball が署名なしで作られていないかをログで確かめるもので、ここでも手順 5 でも何も出力されてはいけません。
 
 **この 2 つの確認は人が行います。** どの CI にも Unity が無いためです。ブランチ上で、テストスイート（[CONTRIBUTING.md](./CONTRIBUTING.md) にある `scripts/run-tests.sh`）を実行し、`qa/<run-id>/` の tarball を **Window > Package Manager > + > Install package from tarball...** からプロジェクトに入れます。
 
@@ -391,7 +404,15 @@ git switch main && git pull --ff-only &&
 
 ### 5. Release のビルド
 
-`main` 上のタグからワークフローを実行します。もう一度ビルドし、`SpriteStudio Player for Unity <タグ>` という名前の**下書き**の Release を、tarball と `SHA256SUMS`、自動生成のリリースノート付きで作ります。まだ何も公開されていません。Release がすでにあるタグでは、下書きでも公開済みでも、その Release に触れません。run はビルドして notice を出すだけなので、もう一度実行するときは先に下書きを消します（[リリースの取り消し](#リリースの取り消し)）。`-f upload_release=false` を付けると、タグからの実行でもビルドだけを行い、成果物を run に残します。ブロックの最後のコマンドで、手順 3 と同じように署名を確認します。
+`main` 上のタグからワークフローを実行します。もう一度ビルドし、tarball と `SHA256SUMS`、自動生成のリリースノートを持つ**下書き**の Release を作り、続けて署名済みの tarball を `scripts/npm-dist-tag.sh` が決める dist-tag で npm に stage します。stage したものは手順 6 を待ちます。まだ何も公開されていません。Release がすでにあるタグでは、下書きでも公開済みでも、その Release に触れません。run はビルドして notice を出すだけなので、もう一度実行するときは先に下書きを消します（[リリースの取り消し](#リリースの取り消し)）。npm がすでに持っているバージョンは、stage 済みでも公開済みでも飛ばします。2 つの入力は独立しています。`-f upload_release=false` なら Release に触れずに npm にだけ stage し、`-f publish_npm=false` なら下書きを作って何も stage せず、両方を外せばタグからの実行でもビルドだけを行い、成果物を run に残します。
+
+npm は、パッケージの trusted publisher を通して run を信用します。パッケージに登録が無いときは、実行の直前にパッケージの owner が最初のブロックで登録します。手順 6 と同じく 2FA を求められます。一度も publish に使われていない登録は数日で失効します。**Stage on npm** が E401 か E404 で失敗したら、npm が run を信用しなかったということです。登録し、下書きを消して（[リリースの取り消し](#リリースの取り消し)）、下書きと同じ tarball を stage するようにしてから、もう一度実行します。
+
+```bash
+npm trust github jp.co.cri-mw.spritestudio.ssplayer-unity --file release.yml --repo cri-middleware/SSPlayerForUnity --allow-stage-publish --yes
+```
+
+2 つめのブロックで実行します。最後のコマンドで、手順 3 と同じように署名を確認します。
 
 ```bash
 git fetch origin --tags
@@ -401,14 +422,27 @@ RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true | sed 
   ! gh run view "${RUN:?}" --log | grep -E 'not set|Skipping' | grep -v 'echo '   # 何も出力されないこと
 ```
 
-### 6. npm への公開
+### 6. npm で承認する
 
-**この手順は人が行います。** `npm login` と publish のたびに 2FA のコードを求められ、npm に出したバージョンは取り消せないためです（同じ番号は二度と使えません）。npm には、`release.yml` が作って署名した、下書きに添付されている tarball そのものを出します。ブロックは tarball の中の署名のパスを出力し、署名が無ければ何も publish しません。ほかの場所で作った tarball には署名がありません。Release を公開するより先に行い、Release がバージョンを告知する時点でプロジェクトからインストールできるようにします。パッケージ名に scope はありません（Unity のパッケージ名は scope を持てません）。プロジェクトは `https://registry.npmjs.org` を `jp.co.cri-mw` の scoped registry として登録して使います。dist-tag は `scripts/npm-dist-tag.sh` が決めます。正式版は `latest` です。プレリリースも、パッケージの `latest` がまだ正式版でなければ `latest`、正式版になった後はその語（`beta`・`rc`）です。`release.yml` は npm に何も出しません。
+**この手順は人が行います。** 承認には 2FA のコードが要り、npm で公開されたバージョンは取り消せないためです（同じ番号は二度と使えません）。先に [Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) ページで下書きを開き、run が stage したのと同じ tarball の中身を確かめます。ブロックは tarball の中の署名のパスを出力します。npm でバージョンが公開されるまでなら、下書きを消して stage したものを取り下げれば取り消せます（[リリースの取り消し](#リリースの取り消し)）。npm は stage したバージョンを承認できるようになる前に審査します。`npm stage list` には数分のあいだ `validating` と出て、その後 `staged` になります。それより前に承認すると、2FA の後で E409 になって失敗します。Release を公開するより先に承認し、Release がバージョンを告知する時点でプロジェクトからインストールできるようにします。承認すると、stage したときの dist-tag が付きます。パッケージ名に scope はありません（Unity のパッケージ名は scope を持てません）。プロジェクトは `https://registry.npmjs.org` を `jp.co.cri-mw` の scoped registry として登録して使います。ブロックは、タグを打ったばかりのコミット（`HEAD`）からタグを求めます。
 
 ```bash
 npm login                                         # 最初に一度
 git fetch origin --tags
-TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
+TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
+F="$(mktemp -d)/jp.co.cri-mw.spritestudio.ssplayer-unity-${TAG#v}.tgz"
+gh release download "${TAG:?}" -p "${F##*/}" -D "${F%/*}" &&
+  tar -tzf "$F" | grep '\.attestation\.p7m$'        # 署名
+npm stage list jp.co.cri-mw.spritestudio.ssplayer-unity   # stage されたバージョンと、その stage id と状態
+npm stage approve <stage-id>
+npm view jp.co.cri-mw.spritestudio.ssplayer-unity dist-tags   # いま承認したバージョンと、その dist-tag
+```
+
+run が stage しなかったリリースは、下書きの tarball を手作業で publish します。`publish_npm=false` で実行したものと、**Stage on npm** が失敗してもう一度実行しなかったものがこれにあたります。dist-tag は `scripts/npm-dist-tag.sh` が決めます。正式版は `latest` です。プレリリースも、パッケージの `latest` がまだ正式版でなければ `latest`、正式版になった後はその語（`beta`・`rc`）です。tarball に署名が無ければ、ブロックは何も publish しません。
+
+```bash
+git fetch origin --tags
+TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
 VERSION=${TAG#v}
 DIST=$(scripts/npm-dist-tag.sh jp.co.cri-mw.spritestudio.ssplayer-unity "$VERSION")
 F="$(mktemp -d)/jp.co.cri-mw.spritestudio.ssplayer-unity-$VERSION.tgz"
@@ -456,7 +490,7 @@ git switch --detach origin/develop &&
 
 1. **手順 1〜3 を、プルリクエストなしで。** 手順 1 のパッチのブロックで、その系統の最新のタグから `release/X.Y` を切ります。修正をコミットするか cherry-pick し、手順 2 のとおりにバージョンを設定して CHANGELOG の節に日付を入れ、手順 3 を `gh pr create` を除いて実行します。この系統のものは `main` に入れません。
 2. **タグはブランチに打つ。** 手順 3 の run が通ったら、最初のブロックで `release/X.Y` の先頭にタグを打ちます。
-3. **ビルドして、古い系統として公開する。** `scripts/release-channel.sh` がこのリリースを `old` と判定します。下書きは pre-release にならず、自動生成のノートはその系統の 1 つ前の正式版から比べ、`pages.yml` は何もデプロイしません。npm へは 3 つめのブロックで公開します。npm の `latest` がより新しい正式版なので、`scripts/npm-dist-tag.sh` は `latest-X.Y` を選び、素のインストールでは最新の版が入り続けます。公開は Releases ページではなく最後のブロックで行います。ページの既定のままだと Latest になるためです。
+3. **ビルドして、古い系統として公開する。** `scripts/release-channel.sh` がこのリリースを `old` と判定します。下書きは pre-release にならず、自動生成のノートはその系統の 1 つ前の正式版から比べ、`pages.yml` は何もデプロイしません。run は npm に `latest-X.Y` で stage します。npm の `latest` がより新しい正式版なので、`scripts/npm-dist-tag.sh` がそれを選び、素のインストールでは最新の版が入り続けます。承認は手順 6 のとおりです。公開は Releases ページではなく最後のブロックで行います。ページの既定のままだと Latest になるためです。
 4. **develop へは戻さない。** `develop` にも要る修正なら cherry-pick します。最後のブロックが `release/X.Y` を消します。
 
 ```bash
@@ -475,19 +509,6 @@ RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true | sed 
 ```
 
 ```bash
-npm login                                         # 最初に一度
-git fetch origin --tags
-TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
-VERSION=${TAG#v}
-DIST=$(scripts/npm-dist-tag.sh jp.co.cri-mw.spritestudio.ssplayer-unity "$VERSION")
-F="$(mktemp -d)/jp.co.cri-mw.spritestudio.ssplayer-unity-$VERSION.tgz"
-gh release download "${TAG:?}" -p "${F##*/}" -D "${F%/*}" &&
-  tar -tzf "$F" | grep '\.attestation\.p7m$' &&     # 署名。何も出力されなければ publish しない
-  npm publish "$F" --tag "${DIST:?}"
-npm view jp.co.cri-mw.spritestudio.ssplayer-unity dist-tags
-```
-
-```bash
 git fetch origin --tags
 TAG=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD)
 BRANCH=$(git branch --show-current | grep '^release/')
@@ -497,7 +518,7 @@ gh release edit "${TAG:?}" --draft=false --latest=false &&
 
 ## リリースの取り消し
 
-手順 6 でバージョンを npm に出すまでは取り消せます。run が下書きを作っていれば、先にそれを消します。
+手順 6 で npm にバージョンが公開されるまでは取り消せます。run が下書きを作っていれば、先にそれを消します。
 
 ```bash
 git fetch origin --tags
@@ -505,7 +526,12 @@ TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
 gh release delete "${TAG:?}" --yes
 ```
 
-一時的な理由で失敗した run は、そのあと手順 5 のブロックで同じタグからもう一度実行します。新しいコミットが要る不具合なら、タグも GitHub と手元の両方から取り下げ、ブランチで直して（消していたらプルリクエストのページから復元して）手順 3 に戻ります。
+一時的な理由で失敗した run は、そのあと手順 5 の 2 つめのブロックで同じタグからもう一度実行します。新しいコミットが要る不具合なら、run が stage したものを人が 2FA で取り下げ、タグも GitHub と手元の両方から取り下げ、ブランチで直して（消していたらプルリクエストのページから復元して）手順 3 に戻ります。
+
+```bash
+npm stage list jp.co.cri-mw.spritestudio.ssplayer-unity   # stage されたバージョンと、その stage id
+npm stage reject <stage-id>
+```
 
 ```bash
 git fetch origin --tags
@@ -513,7 +539,7 @@ TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
 git push origin ":refs/tags/${TAG:?}" && git tag -d "${TAG:?}"
 ```
 
-**npm に出したバージョンは恒久的です。** 公開した Release のタグとアセットも同じです。利用者はその tarball を持っていて、Package Manager が表示するバージョンがそれを名指ししているので、修正は新しいパッチバージョンで出します。
+**npm で公開されたバージョンは恒久的です。** 承認したものも手作業で publish したものも同じで、公開した Release のタグとアセットも同じです。利用者はその tarball を持っていて、Package Manager が表示するバージョンがそれを名指ししているので、修正は新しいパッチバージョンで出します。stage しただけのバージョンはまだ公開されておらず、取り下げれば消えます。
 
 ## SDK のプラットフォーム構成が変わったとき
 

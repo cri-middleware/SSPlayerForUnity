@@ -20,7 +20,7 @@ The **Pixels Per Unit (PPU)** of `SpriteStudioPlayer` (world) is the factor that
 | Setting | Behavior | Use case |
 |---|---|---|
 | ON (default / timed) | Advances frames by the elapsed time. Even if frames are dropped under load, the **playback time stays constant** | Normal playback |
-| OFF (fixed) | Always advances exactly one frame per update (frame-by-frame) | When you need to reliably draw every frame, such as for verification or recording |
+| OFF (fixed) | Never skips a frame; falls behind the clock when updates cannot keep up | When you need to reliably draw every frame, such as for verification or recording |
 
 ## Sub-Frame Interpolation
 
@@ -30,15 +30,15 @@ Enabling **Sub-Frame Interpolation** in the Inspector (`SubFrameEnabled` from a 
 
 **Speed Scale** is the playback speed multiplier. `2.0` plays at 2x speed, and `0.5` plays at half speed. Changing it via the property at runtime takes effect immediately.
 
-## Choosing Between SSAB and SSQB
+## SSAB and SSQB
 
-There are two types of imported binaries.
+Conversion writes one binary per SpriteStudio file, and the file decides which kind:
 
-- **SSAB (Animation Binary)** … standard animation data, imported as `SpriteStudioAnimeAsset`. Use this in most cases.
-- **SSQB (Sequence Binary)** … multiple animations (e.g. `walk` → `run` → `jump`) concatenated on a timeline as a "sequence" on the SpriteStudio side, imported as `SpriteStudioSequenceAsset`.
+- **SSAB (Animation Binary)** … one per `.ssae` (animation pack), imported as `SpriteStudioAnimeAsset`. This is what the players play.
+- **SSQB (Sequence Binary)** … one per `.ssqe`, a SpriteStudio sequence: a list of animations played in order, each a set number of times (e.g. `walk` → `run` → `jump`), imported as `SpriteStudioSequenceAsset`.
 
 > [!IMPORTANT]
-> **Current state of SSQB**: **Importing `.ssqb` (recognizing and referencing the data) is supported**, but **sequence playback is not supported** (tracked in the [ROADMAP](https://github.com/cri-middleware/SSPlayerForUnity/blob/HEAD/ROADMAP.md)). To play animations back to back, use the `OnAnimationFinished` event described in [Script Control and Events](./usage_scripting.md) to switch to the next animation.
+> **Current state of SSQB**: **Importing `.ssqb` (recognizing and referencing the data) is supported**, but **sequence playback is not supported** (tracked in the [ROADMAP](https://github.com/cri-middleware/SSPlayerForUnity/blob/HEAD/ROADMAP.md)). To play animations back to back, give each one a finite `LoopCount` and switch to the next when it ends, with the `OnAnimationFinished` event ([Continuous Animation Playback](./usage_scripting.md#implementation-example-continuous-animation-playback)) or by waiting for `IsFinished` ([Doing Something When It Ends](./script_playback.md#doing-something-when-it-ends)): under the default `LoopCount` of `-1` an animation never ends.
 
 ## About Zero-Allocation
 
@@ -51,7 +51,8 @@ This plugin's Tick / mesh construction loop produces no GC allocations.
 On the world path (`SpriteStudioPlayer`), AddOns set on SpriteStudio parts are supported (sepia / hsb / outline / blur / pixelate / noise / wave, etc.). `SpriteStudioGraphic` draws every part with the one Canvas material, so AddOn and custom shaders do not apply on a Canvas.
 
 - The built-in AddOns are pre-registered and need no setup: the package ships a default catalog at `Runtime/Resources/SpriteStudioAddOnCatalog.asset` that resolves them automatically.
-- To add a custom shader, give the player a catalog of your own: create one with **Assets > Create > SpriteStudio > Shader Catalog**, add an entry whose **Id Name** matches the shader id set on the part in the SpriteStudio editor, with a **Shader** that follows the AddOn contract (`SpriteStudioAddOn.hlsl`), and assign the catalog to the player's **Shader Catalog** field. The player looks an id up there first, and whatever it does not list falls through to the built-in AddOns. The default catalog belongs to the installed package, which cannot be edited.
+- To add a custom shader, give the player a catalog of your own: create one with **Assets > Create > SpriteStudio > Shader Catalog**, add an entry whose **Id Name** matches the shader id set on the part in the SpriteStudio editor, with a **Shader** that follows the AddOn contract, and assign the catalog to the player's **Shader Catalog** field. The player looks an id up there first, and whatever it does not list falls through to the built-in AddOns. The default catalog belongs to the installed package, which cannot be edited.
+- The AddOn contract is written at the top of `Runtime/Resources/Shaders/Includes/SpriteStudioAddOn.hlsl` in the package: start from a copy of a built-in AddOn such as `Runtime/Resources/Shaders/AddOns/SpriteStudioSepia.shader`. Tick the entry's **Is Per Part**, so the part draws with a material of its own: with it unticked, the shader folds into the shared default path.
 - Each AddOn part draws with a material of its own rather than a `MaterialPropertyBlock`, so it **does not obstruct the SRP Batcher**.
 - A part a mask clips draws without its AddOn; parts the mask does not touch keep theirs.
 

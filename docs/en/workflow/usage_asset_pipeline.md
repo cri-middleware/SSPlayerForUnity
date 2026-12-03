@@ -19,7 +19,7 @@ If no `.ssab` yet exists in the Unity project, perform the initial conversion wi
 2. Check the output destination (**Output Folder**, default `Assets/ssab_generated`).
 3. From Explorer or Finder, **drag and drop the target `.sspj` file onto the SS Importer window** — the box in the middle lights up while you drag.
 
-That alone runs the conversion, generating a `SpriteStudioAnimeAsset` (a ScriptableObject containing the `.ssab`) at the specified output destination.
+That alone runs the conversion, generating a `SpriteStudioAnimeAsset` (a ScriptableObject containing the `.ssab`) for each `.ssae` of the project at the specified output destination.
 The result is `Assets/ssab_generated/<sspj name>/`; the file to drag is the `.ssab` (the one with the SpriteStudio icon, for example `Ringo.ssab`).
 Drag and drop the generated asset onto the Hierarchy window or Scene view to place a `SpriteStudioPlayer` / `SpriteStudioGraphic` (see [Basic Usage](./usage_basic.md) for details).
 
@@ -28,7 +28,7 @@ Drag and drop the generated asset onto the Hierarchy window or Scene view to pla
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/1-sspj_import.webm" type="video/webm">
 > </video>
-> <img src="../assets/1-sspj_import.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/1-sspj_import.webp" alt="A .sspj dragged from the file manager onto the SS Importer window is converted into assets under Assets/ssab_generated/; one of them dropped onto the Hierarchy, with SpriteStudioPlayer chosen from the menu, places the character, which plays in Play mode." width="100%" style="display: none;" loading="lazy">
 
 > [!TIP]
 > If you drop a whole folder, the `.sspj` files inside it are recursively batch-converted to `.ssab`. See [Conversion Features and CI/CD](./import.md) for details.
@@ -37,7 +37,7 @@ Drag and drop the generated asset onto the Hierarchy window or Scene view to pla
 
 ## 2. Opening SpriteStudio Directly from Unity
 
-If, while working in Unity, you think "I'd like to fine-tune the animation a bit more," there is no need to launch SpriteStudio separately and hunt for the project.
+If, while working in Unity, you think "I'd like to fine-tune the animation a bit more," there is no need to launch SpriteStudio separately and hunt for the project. This needs SpriteStudio installed on the machine (see [Limitations and Notes for Team Development](#limitations-and-notes-for-team-development)).
 
 1. In the Project window, **select the `SpriteStudioAnimeAsset`** you want to edit.
 2. In the Inspector, under **Imported Object**, **"Source SSPJ"** shows the path to the original `.sspj`.
@@ -76,7 +76,7 @@ With just the following operation, your changes are reflected instantly in the g
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/2-fast_iteration_inspector.webm" type="video/webm">
 > </video>
-> <img src="../assets/2-fast_iteration_inspector.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/2-fast_iteration_inspector.webp" alt="Open SSPJ in the Inspector of Ringo's asset opens it in SpriteStudio, where the apple on its head is enlarged and saved; back in Unity, Reconvert reimports it and Play mode shows the bigger apple." width="100%" style="display: none;" loading="lazy">
 
 ---
 
@@ -89,6 +89,7 @@ This is the final product of the import: it holds the converted `.ssab` data and
 | **Textures** | Referenced textures |
 | **External References** | External animations referenced by Instance parts (a `SpriteStudioAnimeAsset` from another pack) |
 | **Materials** | The base materials used for rendering |
+| **Override Shader** | The shader the materials made at runtime use; empty means `SpriteStudio/Default`. Set from the importer's **Override Shader** ([Generated Assets and AssetBundle](./generated_assets.md#bundles-without-a-mat)) |
 | **Animation Names** | The list of animation names contained in this asset |
 | **Sounds** | The `AudioClip`s referenced by Audio events |
 
@@ -109,7 +110,7 @@ When a `.ssab` is imported, a **shared material (`.mat`)** corresponding to the 
 > [!WARNING]
 > **SpriteStudio must be installed**
 >
-> Pressing the `Open SSPJ` button launches SpriteStudio via the OS file association. Therefore, [SpriteStudio](https://www.webtech.co.jp/spritestudio/) must be installed on the PC you are operating.
+> Pressing the `Open SSPJ` button launches SpriteStudio via the OS file association. Therefore, [SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/) must be installed on the PC you are operating.
 
 > [!TIP]
 > **File path sharing and smart relinking in team development**

@@ -2,7 +2,10 @@
 
 [← Back to documentation index](../index.md)
 
-This page describes the shortest path from importing a `.sspj` to playing back an animation. For import details, see [Asset Import and Editor Integration](./usage_asset_pipeline.md); for control via scripting, see [Script Control and Events](./usage_scripting.md).
+This page describes the shortest path from importing a `.sspj` to playing back an animation. For import details, see [Asset Import and Editor Integration](./usage_asset_pipeline.md); to play it from C#, see [Playing from a Script](./script_playback.md).
+
+> [!NOTE]
+> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
 
 ## 1. Import an animation
 
@@ -10,7 +13,7 @@ This page describes the shortest path from importing a `.sspj` to playing back a
 2. Set the **Output Folder** (the default is `Assets/ssab_generated`).
 3. Drag and drop the `.sspj` file you created in SpriteStudio onto the window's drop area.
 
-When conversion completes, a `SpriteStudioAnimeAsset` (a ScriptableObject that embeds the `.ssab`) is generated in the output folder.
+When conversion completes, the output folder holds `<sspj name>/`. In it, each `.ssae` (animation pack) of the project has become a `.ssab` with the SpriteStudio icon: a `SpriteStudioAnimeAsset`, the ScriptableObject you place next. Ringo gives two, `Ringo.ssab` with the character's animations and `Ringo_tyu.ssab`; the Project window shows them without the extension.
 
 > [!TIP]
 > If you do not have a `.sspj` yet and just want to try this out, the [official SpriteStudio sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is (that page is only available in Japanese; the downloads themselves are language-neutral). [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects. Drop the downloaded `.sspj` in exactly as described above.
@@ -47,7 +50,7 @@ Once selected, a GameObject is created, and **the asset you just dropped is auto
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/3-setup_drag_and_drop.webm" type="video/webm">
 > </video>
-> <img src="../assets/3-setup_drag_and_drop.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/3-setup_drag_and_drop.webp" alt="Ringo dragged from the Project window is placed in the scene; three knight assets dragged together bring up the SpriteStudioPlayer / SpriteStudioGraphic (Canvas UI) menu and are placed at once, and all of them play in Play mode." width="100%" style="display: none;" loading="lazy">
 
 ### Method B: Add the component manually
 
@@ -83,11 +86,15 @@ public class Sample : MonoBehaviour
 
     void Start()
     {
-        _player.SetAnimation("walk"); // Specify the animation (load the data)
+        _player.SetAnimation("walk"); // Select the animation to play
         _player.Play();               // Start playback
     }
 }
 ```
+
+Add it to a GameObject in the scene and drag the player into its **Player** field. `walk` is one of Ringo's animations: **Animation Name** lists the names in your own asset.
+
+Giving the component an asset from a script, adding the component from a script, and holding or stopping playback are on [Playing from a Script](./script_playback.md).
 
 ## Main Inspector settings
 
@@ -102,7 +109,7 @@ Item names are written exactly as they appear in the Inspector, and each table f
 | **Auto Play** | `true` | Whether to play back automatically when the scene starts running, and again whenever the component is enabled again |
 | **Loop Count** | `-1` | Number of loops (`-1` = infinite / `1` = once / `n` = n times / `0` = infinite, a synonym for `-1`) |
 | **Speed Scale** | `1.0` | Playback speed multiplier (a `0`–`4` slider; `0` is a stop) |
-| **Frame Skipping** | `true` | Real-time tracking. ON = advance by the elapsed time / OFF = advance one frame per update |
+| **Frame Skipping** | `true` | Real-time tracking. ON = advance by the elapsed time / OFF = never skip a frame; fall behind the clock when updates cannot keep up |
 | **Sub-Frame Interpolation** | `false` | Whether to perform inter-frame interpolation (sub-frame rendering) |
 
 The audio items are common too.
@@ -144,7 +151,7 @@ The **Color** / **Material** / **Raycast Target** / **Raycast Padding** / **Mask
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/4-inspector_preview.webm" type="video/webm">
 > </video>
-> <img src="../assets/4-inspector_preview.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/4-inspector_preview.webp" alt="In Play mode, Animation Name in the Sprite Studio Player Inspector is switched from wait1 to run, Speed Scale is dragged from 0 up to about 4, and Animation Name is switched to jump, with the Game view following each change." width="100%" style="display: none;" loading="lazy">
 
 ## Preview in edit mode
 
@@ -168,4 +175,4 @@ For details, see [Performance Tuning and Advanced Settings](./tips.md#masking-an
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/6-mask.webm" type="video/webm">
 > </video>
-> <img src="../assets/6-mask.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/6-mask.webp" alt="A uGUI Scroll View is created under the Canvas and Ringo, placed as a SpriteStudioGraphic, is moved into its Content; in Play mode, scrolling the view clips Ringo at its edge." width="100%" style="display: none;" loading="lazy">

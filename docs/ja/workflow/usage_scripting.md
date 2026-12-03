@@ -2,128 +2,23 @@
 
 [← ドキュメント目次へ戻る](../index.md)
 
-Unity の C# スクリプトから `SpriteStudioPlayer` / `SpriteStudioGraphic` を制御する方法を解説します。Unity の設計思想に沿って、シンプルなメソッド呼び出しによる再生制御と、**C# event とインスペクタ配線可能な `UnityEvent` の両方**によるイベント連携を提供しており、ゲームロジックへの組み込みが容易です。
+再生が始まった `SpriteStudioPlayer` / `SpriteStudioGraphic` に C# スクリプトからできることを解説します。イベントの受け取り（C# event、またはインスペクタで配線する `UnityEvent`）、パーツへの追従、クリックがどのパーツに当たったかの判定、パーツオーバーライド、テクスチャの差し替え、Timeline からの駆動です。コンポーネントにアセットを渡して再生を始める方法と再生の制御は [スクリプトから再生する](./script_playback.md) にあります。
 
-`SpriteStudioPlayer`（ワールド）と `SpriteStudioGraphic`（Canvas）は、**再生制御 API とイベント通知 API を共通**で備えています。本ページのコードは、`SpriteStudioPlayer` 専用と記した箇所（Flip X・Offset・描画順、パーツトラッキング、Timeline）を除き、どちらのコンポーネントでもそのまま使えます。
-
-名前空間は `SpriteStudio.Runtime` です。
+サンプルは、コンポーネントをフィールドに持つ `MonoBehaviour` のメンバーです。
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
+
+public class RingoScript : MonoBehaviour
+{
+    [SerializeField] private SpriteStudioPlayer _player;
+
+    // 本ページのサンプルはここに書く
+}
 ```
 
-## 再生の開始
-
-```csharp
-[SerializeField] private SpriteStudioPlayer _player;
-
-// アニメーションを指定してデータをロード（再生はまだ開始しない）
-_player.SetAnimation("walk");
-// 再生を開始
-_player.Play();
-```
-
-`SetAnimation()` はアニメーションのデータをロードし**先頭フレームで待機**します（再生は開始しません）。続けて `Play()` を呼ぶとその場から再生が始まります。すでにセットアップ済みのアニメーションを指定した場合は何も起こりません。再生ヘッド・再生状態・再生区間・ループ回数はそのままなので、ステートマシンから毎フレーム `SetAnimation(state.clip)` を呼んでも問題ありません。最初からやり直すには `Play()` を呼びます。
-
-設定した再生パラメータは切り替えを跨いで保持されます。`SpeedScale` / `FrameSkipEnabled` / フレームレート上書き / `PlaybackDirection`・`PlaybackStyle` はいずれもクリップではなく再生そのものを記述するものなのでランタイムが保持し、`LoopCount` は遷移ごとの指定なのでコンポーネントが再適用します。リセットされるのは再生ヘッド（先頭フレームで待機）と再生区間で、区間のフレーム番号は別のアニメーションに対して意味を持たないためです。
-
-## 再生制御 API
-
-| メンバー | 種別 | 説明 |
-|---|---|---|
-| `SetAnimation(string animName)` | メソッド | アニメーションを指定しデータをロード（再生は開始しない）。成功で `true` |
-| `Play()` | メソッド | セットアップ済みアニメを区間の先頭（`PlaybackDirection` が `Backward` のときは末尾）から再生開始 |
-| `Play(float startFrame)` | メソッド | セットアップ済みアニメを指定フレームから再生開始 |
-| `Pause()` | メソッド | 現在フレームを保持して再生を止める。冪等で、再生していないときは無視される |
-| `Resume()` | メソッド | `Pause()` を解除し、同じフレームから再開する。冪等。`Play()` は先頭へ巻き戻すため再開には使えない |
-| `Stop()` | メソッド | 再生を停止。再生ヘッドは **その場に留まり**、巻き戻りません（停止したフレームを描画し続けます）。先頭に戻すのは `Play()` です |
-| `StopAllSounds()` | メソッド | 組み込み再生が鳴らしたすべての音を止める。ほかに音を止めるものはありません（イベント通知の注記を参照） |
-| `IsPlaying` | `bool`（読取） | 再生セッションが有効か（一時停止中でも `true`） |
-| `IsPausing` | `bool`（読取） | 一時停止中か |
-| `IsFinished` | `bool`（読取） | 設定したループを全て再生し終えたか。パルスではなく**状態**で、完了時に latch され次の `Play()` か別のアニメーションへの切り替えまで保持されます。そのため `Play(); yield return new WaitUntil(() => player.IsFinished);` は今開始した再生を待てます。`LoopCount` が無限のときは立たず、**`Stop()` でも立ちません** —— 命令された停止は完了ではないからで、そこが `!IsPlaying` との違いです |
-| `IsPlayingForward` | `bool`（読取） | 再生ヘッドが**実際に**進んでいる向き。`PlaybackDirection` は設定した向きに過ぎず、`PlaybackStyle.PingPong` の戻りの脚では `PlaybackDirection` が `Forward` のままでもこれは `false` になります。**音声はこれでゲートしてください**（SpriteStudio に逆再生音声は無いため、後ろ向きの脚で跨いだキーは鳴らすべきものではありません） |
-| `FrameNo` | `float` | 現在フレーム。`set` で任意フレームへシーク（小数可） |
-| `TotalFrames` | `int`（読取） | 再生中の区間のフレーム数（両端を含む）。`SetAnimationSection` で区間を設定していればその区間（未ロード時 `0`） |
-| `FrameRate` | `int` | 再生フレームレート (fps)。`set` で実行時変更。`0` 以下は値ではなく**上書きの解除**として扱われ、クリップに設定されたフレームレートへ戻ります。読み出しは常に実効値なので、`0` を書いて読み返すとクリップ本来の fps（例: `60`）が返ります |
-| `PlaybackDirection` | `enum` | 設定した進行方向（`Forward` / `Backward`） |
-| `PlaybackStyle` | `enum` | 終端での挙動（`Normal` / `PingPong`） |
-| `SetAnimationSection(int start, int end)` | メソッド | 再生範囲をフレームで限定（両端を含む）。範囲外の値（`-1` など）を渡した側はアニメーションの端になる。両端がアニメーションの範囲内で終わりが始まりより前のときは `false` を返し、区間も再生ヘッドも変えない。そのときの警告は同じ組み合わせにつき最初の 1 回だけ |
-| `SetAnimationSectionByLabel(string startLabel, string endLabel, int startOffset = 0, int endOffset = 0)` | メソッド | 再生範囲を今のアニメーションのラベルで指定する `SetAnimationSection`。`startLabel` のフレームに `startOffset` を足した位置から、`endLabel` のフレームに `endOffset` を足した位置までで、インスタンスパーツの開始・終了ラベルと同じ規則。`_start` と `_end` はアニメーション自身の最初と最後のフレーム。アニメーションにそのラベルが無いとき、または求めたフレームが `SetAnimationSection` の受け付けない区間になったときは `false` を返し、区間も再生ヘッドも変えない。そのときの警告は最初の 1 回だけ |
-| `GetLabelTable(string animationName = null)` | メソッド | アニメーション（省略時は今のアニメーション）のラベルをフレーム順に並べたものと、アニメーション自身の最初と最後のフレーム（`StartFrame` / `EndFrame`）。アセットにそのアニメーションが無いとき、名前を省略してまだ何もセットアップしていないときは `null`。`Labels` の各要素は `Name` と `Frame` を持ち、`TryGetFrame(label, out frame)` で 1 つを引けます。呼ぶたびにアセットから読み出す |
-
-プレイヤーの進行とメッシュの構築は、すべての `Update`・Timeline・Animator が終わった後、**LateUpdate** の早い段階（`DefaultExecutionOrder(-100)`）で行われます。そのため自前の `Update` から呼んだ `SetAnimation`・`Play`・`FrameNo` によるシークは、Animator への変更と同じく同じフレームで描画されます。自前の `LateUpdate` から呼んだものは次のフレームで描画されます。
-
-### 例: 一時停止と再開
-
-```csharp
-_player.Pause();    // 現在フレームで保持
-_player.Resume();   // そのフレームから再開
-
-// 再生／一時停止ボタン 1 つで扱う場合:
-if (_player.IsPausing) _player.Resume();
-else if (_player.IsPlaying) _player.Pause();
-else _player.Play();   // 停止中 — Play() は区間の先頭から再生し直す
-```
-
-### 例: シークと区間再生
-
-```csharp
-_player.SetAnimation("attack");
-_player.SetAnimationSection(10, 30); // 10〜30 フレームの区間だけ再生。再生ヘッドは 10 フレームへ移る
-_player.Play();
-_player.FrameNo = 20f;               // 区間内の好きな位置へシーク
-
-// _player.SetAnimationSectionByLabel("loop_start", "loop_end"); // 区間の両端をラベルで指定してもよい
-```
-
-### 例: 逆再生・ピンポン
-
-```csharp
-_player.SetAnimation("walk");
-_player.PlaybackDirection = SpriteStudioPlaybackDirection.Backward;
-_player.PlaybackStyle = SpriteStudioPlaybackStyle.PingPong;
-_player.Play();
-```
-
-> `PlaybackDirection` / `PlaybackStyle` は `SetAnimation()` を跨いで保持されます。インスペクタ側の既定値は無いため、スクリプトで指定するまでは Forward / Normal です。これらはシリアライズされずランタイムが保持するため、コンポーネントを無効化する（または `AnimeAsset` を `null` にする）と破棄され、再び有効にしたコンポーネントは Forward / Normal から始まります。有効になった後で設定し直してください。`FrameRate` の上書きも同じく破棄されます。切り替えでリセットされるのは往復再生の進行中の向きだけで、新しいアニメーションは必ず往路から始まります。方向とスタイルは `SetPlaybackDirection(direction, style)` で 1 回にまとめて設定することもできます。
-
-> コンポーネントを無効化する（または `AnimeAsset` を `null` にする）と、ランタイムごと保持していたものが破棄されます。これらのほかに、パーツオーバーライド（`Permanent` も含む）、トラックスタック、区間、一時停止、再生位置も失われます。描画も止まります（両コンポーネントとも）。シリアライズされている **Cellmap Texture Overrides** だけが残ります。
-
-## 再生パラメータのプロパティ
-
-インスペクタ項目に対応するプロパティです。実行時に変更するとランタイムへ即時反映されます。インスペクタの項目（**Flip X**・**Offset**・**Speed Scale** など）は AnimationClip や Timeline の Animation Track でキーを打つこともでき、`SpriteRenderer` のキーを打った **Flip X** と同じく、評価のたびにプレイヤーへ反映されます。
-
-| プロパティ | 型 | 説明 |
-|---|---|---|
-| `AnimeAsset` | `SpriteStudioAnimeAsset` | 再生対象アセット（差し替え可）。古いアセットについてランタイムが保持していたものは引き継がれず、スクリプトが先にアニメーションを選んでいなければ、次のフレームで再度有効にしたときと同じように **Animation Name** を開始します |
-| `CurrentAnimation` | `string` | アニメーション名（読み取り専用。切り替えは `SetAnimation()` で行います） |
-| `AnimationNames` | `string[]` | アセットに含まれるアニメーションの名前（読み取り専用。アセット未設定のときは空） |
-| `AutoPlay` | `bool` | 起動時と再有効化時の自動再生 |
-| `LoopCount` | `int` | ループ回数（`-1` または `0` = 無限 / `n` = n 回） |
-| `SpeedScale` | `float` | 再生速度倍率。ランタイムの実値を読み返す。`0` と負値は**停止**にクランプされる（逆再生は `PlaybackDirection` の役目）ため、`-1` を設定すると `0` が返る |
-| `SubFrameEnabled` | `bool` | サブフレーム補間 |
-| `FrameSkipEnabled` | `bool` | 実時間追従（[高度な設定](./tips.md) 参照） |
-
-`SpriteStudioPlayer`（ワールド）のみ: `SortingLayerName` / `SortingOrder` / `PixelsPerUnit`、および以下の 3 つ。
-
-| プロパティ | 型 | 説明 |
-|---|---|---|
-| `FlipX` | `bool` | 描画を左右反転（`SpriteRenderer.flipX` と同じ考え方） |
-| `FlipY` | `bool` | 描画を上下反転 |
-| `Offset` | `Vector2` | 描画を GameObject の空間の Unity 単位でずらす（`PixelsPerUnit` の後に適用。Transform のスケールが掛かる） |
-
-3 つとも変えるのはそのプレイヤーが描くものだけで、`Transform` には触れません。つまり GameObject の子オブジェクトやコライダーはその場に留まります。これが要点で、キャラクタを反転させるために
-`transform.localScale.x` を負にすると武器の取り付け位置・当たり判定・パーティクルまで一緒に反転してしまいますが、`FlipX` ではそうなりません。
-
-```csharp
-// ぶら下がっているものを乱さずに、進行方向を向く
-_player.FlipX = _velocity.x < 0f;
-```
-
-登録済みのパーツトラッカーは反転後の姿勢に追従するので、パーツに固定したオブジェクトは反転しても外れません。ただし鏡像は回転ではないため、反転そのものが対象に伝わるのは対象の `driveScale` が
-ON のとき（負のスケールとして届きます）だけです。位置はどちらの場合も正確ですが、向きには制約があります（[「反転が絡むときの制約」](#反転が絡むときの制約)を参照）。
-
-`SpriteStudioGraphic`（uGUI）にはこれらはありません。大きさと位置は `RectTransform` と **Fit**・**Align** で決まります。
+フィールドを `SpriteStudioGraphic` として宣言しても、`SpriteStudioPlayer` 専用と記した箇所（パーツトラッキング、Timeline）を除き、そのまま使えます。
 
 ## イベント通知
 
@@ -224,7 +119,7 @@ struct SpriteStudioAudio
 
 ### 実装例: アニメーションの連続再生
 
-「攻撃」アニメーションが終了したら、自動的に「待機」アニメーションへ遷移させる実装例です。
+攻撃のアニメーション `attack1` が終了したら、自動的に待機のアニメーション `wait1` へ戻す実装例です。
 
 `LoopCount` はアニメーションではなくコンポーネントの設定で、次にセットするどのアニメーションにも適用されます。既定の `-1` は終了しないため、1 回きりのアニメーションの前に有限の回数を指定し、続くアニメーションの前に `-1` へ戻してください。
 
@@ -242,17 +137,17 @@ void OnDisable()
 void PlayAttack()
 {
     _player.LoopCount = 1;      // 有限回にして OnAnimationFinished が発火するようにする
-    _player.SetAnimation("attack");
+    _player.SetAnimation("attack1");
     _player.Play();
 }
 
 void HandleFinished()
 {
     // 攻撃が終わったら待機状態に戻る
-    if (_player.CurrentAnimation == "attack")
+    if (_player.CurrentAnimation == "attack1")
     {
-        _player.LoopCount = -1; // LoopCount は引き継がれるので、待機はループさせる
-        _player.SetAnimation("idle");
+        _player.LoopCount = -1; // LoopCount は引き継がれるので、wait1 はループさせる
+        _player.SetAnimation("wait1");
         _player.Play();
     }
 }
@@ -266,17 +161,19 @@ void HandleFinished()
 SpriteStudio 上で設定した UserData（足音の再生、攻撃判定の発生など）を受け取り、ゲーム側で処理を行う実装例です。
 
 ```csharp
+[SerializeField] private AudioSource _footsteps;
+
 void HandleUserData(SpriteStudioUserData data)
 {
     // 例: 文字列を判定して処理を分岐
     if (data.HasString && data.StringValue == "play_footstep")
     {
-        _audioSource.Play();
+        _footsteps.Play();
     }
     else if (data.HasString && data.StringValue == "attack_hit")
     {
         // 整数値でダメージ量などを渡す例
-        if (data.HasInt) SpawnHitbox(data.IntValue);
+        if (data.HasInt) SpawnHitbox(data.IntValue); // 自前のメソッド
     }
 }
 ```
@@ -305,20 +202,27 @@ void HandleUserData(SpriteStudioUserData data)
 
 ### スクリプトからの登録
 
-インスペクタを使わず、実行時に登録・解除することもできます。
+インスペクタを使わず、実行時に登録・解除することもできます。`hand_R` と `effect_root` は、自分のアニメーションのパーツ名に置き換えてください。名前は `GetPartNames()` で一覧できます。
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+[SerializeField] private Transform _weapon;
+[SerializeField] private Transform _effect;
 
-// 実行時に登録（既定は位置と回転のみ追従）
-player.RegisterPartTracker("hand_R", weapon.transform);
+void Start()
+{
+    // 実行時に登録（既定は位置と回転のみ追従）
+    _player.RegisterPartTracker("hand_R", _weapon);
 
-// 継承スケールも反映し、hide のフレームではターゲットを非アクティブにする
-player.RegisterPartTracker("effect_root", effect.transform,
-    driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+    // 継承スケールも反映し、hide のフレームではターゲットを非アクティブにする
+    _player.RegisterPartTracker("effect_root", _effect,
+        driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+}
 
-// 解除（その Transform を対象とするエントリをすべて削除）
-player.UnregisterPartTracker(weapon.transform);
+void DropWeapon()
+{
+    // 解除（その Transform を対象とするエントリをすべて削除）
+    _player.UnregisterPartTracker(_weapon);
+}
 ```
 
 | メソッド | 説明 |
@@ -326,6 +230,7 @@ player.UnregisterPartTracker(weapon.transform);
 | `RegisterPartTracker(partName, target, driveScale, onHide, drivePosition, driveRotation)` | トラッカーを追加し、作成されたエントリを返す（末尾 4 つは省略可。`drivePosition` / `driveRotation` は既定 ON、`driveScale` は既定 OFF） |
 | `UnregisterPartTracker(target)` | その `Transform` を対象とするエントリをすべて削除し、削除件数を返す |
 | `TryGetPartHidden(partName, out bool hidden)` | そのパーツが現在フレームで hide かを取得。パーツが不明なら `false` を返す |
+| `TryGetPartSkinnedMesh(partName, out bool isSkinnedMesh)` | そのパーツが、トラッカーで追従できないボーンスキンのメッシュパーツかを取得（上の注記を参照）。パーツが不明なら `false` を返す |
 | `TryGetPartTransform(partName, out Matrix4x4 matrix)` | そのパーツの現在フレームの変換行列（プレイヤーローカル、`1 / PixelsPerUnit`・`FlipX` / `FlipY`・`Offset` 適用済み）を取得 |
 
 > `Transform` を常時追従させるまでもなく「その瞬間のパーツ位置だけ知りたい」場合（弾の発射位置を取るなど）は、トラッカーを登録せず `TryGetPartTransform()` を直接呼ぶ方が簡潔です。
@@ -400,27 +305,30 @@ public class PartClick : MonoBehaviour, IPointerClickHandler
 }
 ```
 
-`SpriteStudioPlayer` では、先に `transform.InverseTransformPoint` でワールド座標をプレイヤーのローカル空間に変えてください。
+スクリプトは `SpriteStudioGraphic` の GameObject か、その親に付けます。uGUI はクリックをポインタの下のオブジェクトに渡し、そこから親へたどるためです。`SpriteStudioPlayer` では、先に `transform.InverseTransformPoint` でワールド座標をプレイヤーのローカル空間に変えてください。
 
 ## パーツオーバーライド（パーツカラー / セル / 表示指定）
 
 パーツ単位のランタイムオーバーライドは、「このパーツを**今**この色に / このセルに / 非表示に」とスクリプトから指示する機能です。オーバーライドはキーフレームやアニメーションのブレンドよりも優先されるので、アニメーションと取り合いになりません。`SpriteStudioPlayer` / `SpriteStudioGraphic` の両方で使えます。
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void OverrideBody()
+{
+    // パーツを赤く着色（乗算）。通常（画像）パーツに適用されます。
+    _player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
 
-// パーツを赤く着色（乗算）。通常（画像）パーツに適用されます。
-player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
+    // 別のセルを描画させる（セルマップ名は ".ssce" を付けずに指定）。
+    _player.SetPartCellOverride("body", "Ringo", "effect3");
 
-// 別のセルを描画させる（セルマップ名は ".ssce" を付けずに指定）。
-player.SetPartCellOverride("body", "Ringo", "effect3");
+    // パーツを強制非表示にする（子孫にもカスケード）。
+    _player.SetPartVisibilityOverride("body", hide: true, cascade: true);
+}
 
-// パーツを強制非表示にする（子孫にもカスケード）。
-player.SetPartVisibilityOverride("body", hide: true, cascade: true);
-
-// 解除
-player.ClearPartColorOverride("body");
-player.ClearAllPartOverrides();
+void RevertBody()
+{
+    _player.ClearPartColorOverride("body");
+    _player.ClearAllPartOverrides();
+}
 ```
 
 | メソッド | 説明 |
@@ -462,15 +370,19 @@ player.ClearAllPartOverrides();
 ### 実装例: 衣装の着せ替え
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void WearSailorUniform()
+{
+    // セルマップ名は SpriteStudio の定義名。差し替え可能な名前は GetReplaceableTextureNames() で取得できます。
+    // インスペクタの "Cellmap Texture Overrides" には、同じ名前を文字列で入力します。
+    var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // 差し替え先（元と同じサイズ・アトラス構成を推奨）
+    _player.SetCellmapTexture("Clothes 1", sailorUniform);
+}
 
-// セルマップ名は SpriteStudio の定義名。差し替え可能な名前は GetReplaceableTextureNames() で取得できます。
-// インスペクタの "Cellmap Texture Overrides" には、同じ名前を文字列で入力します。
-var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // 差し替え先（元と同じサイズ・アトラス構成を推奨）
-player.SetCellmapTexture("Clothes 1", sailorUniform);
-
-// 元のテクスチャに戻す（null を渡す）。
-player.SetCellmapTexture("Clothes 1", null);
+void RestoreOutfit()
+{
+    // 元のテクスチャに戻す（null を渡す）。
+    _player.SetCellmapTexture("Clothes 1", null);
+}
 ```
 
 衣装ごとにアセットを用意する必要がなく、1 つのアニメーションでテクスチャだけを差し替える効率的なアバターシステムを構築できます。

@@ -1,13 +1,14 @@
 # 🎮 SpriteStudio Player for Unity — Documentation
 
-A plugin for playing back animations created with [SpriteStudio](https://www.webtech.co.jp/spritestudio/) on [Unity](https://unity.com/).
+A plugin for playing back animations created with [SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/) on [Unity](https://unity.com/).
 Drop a `.sspj` onto the **SS Importer** window (**Window > SpriteStudio > Importer**), drag the asset it makes into the Hierarchy, and press Play — no code to reach the first frame.
 
-!!! tip "No SpriteStudio data of your own yet?"
-    The [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — that page is
-    Japanese only, but the downloads themselves are language-neutral.
-    [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and
-    [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects.
+> [!TIP] No SpriteStudio data of your own yet?
+> The [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — that page is
+> Japanese only, but the downloads themselves are language-neutral.
+> [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and
+> [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects.
+> To make your own, you use SpriteStudio itself — see [its site](https://www.webtech.co.jp/eng/spritestudio/).
 
 ## Contents
 
@@ -16,9 +17,10 @@ This documentation is organized by purpose, as follows.
 - **For Users** — Install the package and play back animations
     - [Installation](./setup/install.md): Adding the package to your Unity project
     - [Basic Usage](./workflow/usage_basic.md): Placing components and playing back
+    - [Playing from a Script](./workflow/script_playback.md): Giving a component an asset, playing, holding and stopping it from C#, and adding one from a script
     - [Asset Import and Editor Integration](./workflow/usage_asset_pipeline.md): Start here for your first `.sspj` import
     - [Generated Assets and AssetBundle](./workflow/generated_assets.md): Per-file roles, dependencies, and how to split bundles
-    - [Script Control and Events](./workflow/usage_scripting.md): Control from C# / Timeline and receiving events
+    - [Script Control and Events](./workflow/usage_scripting.md): Events, part tracking, part overrides and texture swaps from C#, and Timeline
     - [Motion Blending](./workflow/motion_blending.md): Layering animations on tracks and cross-fading between them
     - [Buttons & UI States](./workflow/ui_buttons.md): uGUI buttons and toggles that show their state, and taking the pointer on the artwork only
     - [Performance Tuning and Advanced Settings](./workflow/tips.md): Pixels Per Unit, frame skipping, per-part shaders, masking and the Canvas path's constraints
@@ -38,44 +40,6 @@ This documentation is organized by purpose, as follows.
 - **A seamless SpriteStudio ⇄ Unity round trip.** Drop a `.sspj` onto the **SS Importer** window and it becomes a ready-to-use asset ([Asset Import and Editor Integration](./workflow/usage_asset_pipeline.md)). To tweak it, click **Open SSPJ** in the Inspector, save in SpriteStudio, then click **Reconvert** — no manual export step. The animation lives in its own asset rather than the scene, so teammates don't collide over scene merges in Git.
 - **Zero-parse loading, SIMD and Burst playback.** `.ssab` is a FlatBuffers binary read in place, so loading involves no parsing. Each frame, a SIMD-optimised Rust core and Burst jobs build the meshes zero-copy, with no per-frame GC allocations — light enough for mobile and for scenes with many characters. Turn on **Sub-Frame Interpolation** in the Inspector and motion follows high-refresh-rate displays.
 
-## Overview
-
-The flow of playing back an animation using this plugin is shown below.
-
-```mermaid
-graph LR
-    SS[" .sspj / Images<br>(Source Assets) "]
-
-    subgraph Convert ["Conversion Process"]
-        IMP[[" SS Importer window<br>(Built into Unity Editor) "]]
-        CLI[[" ssconverter-cli<br>(CLI Tool) "]]
-    end
-
-    subgraph Asset ["Import Artifacts (Assets/)"]
-        BIN[" .ssab / .ssqb "]
-        SO[[ SpriteStudioAnimeAsset ]]
-    end
-
-    subgraph Runtime ["Your Scene"]
-        NODE[[ SpriteStudioPlayer /<br>SpriteStudioGraphic ]]
-    end
-
-    SS -- "Drag & Drop" --> IMP
-    SS -- "CI/CD or Manual" --> CLI
-    IMP -. "Auto Convert" .-> BIN
-    CLI -. "Generate" .-> BIN
-
-    BIN -. "Imported" .-> SO
-    SO -- "Set" --> NODE
-    NODE --> RENDER{{" Screen "}}
-
-    classDef generated stroke-dasharray: 5 5;
-    class BIN,SO generated;
-```
-
-- **Editor**: The SS Importer window converts a `.sspj` to `.ssab` / `.ssqb` and generates a `SpriteStudioAnimeAsset` that bundles textures, materials, animation names, external references, and more. `ssconverter-cli` produces the same files in CI.
-- **Runtime**: `SpriteStudioPlayer` draws the asset in the scene, and `SpriteStudioGraphic` on a uGUI Canvas.
-
 ## License
 
 This project is released under the BSD-3-Clause license. For details, see the [License](./license.md).
@@ -86,6 +50,6 @@ This project uses third-party open source libraries. For details, see the [Third
 
 ## Related Repositories
 
-- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/) — the documentation portal for the SDK and its official players.
+- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/) — the documentation portal for the SDK and its official players, with a [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of SpriteStudio's terms and [how to hand these docs to an AI assistant](https://cri-middleware.github.io/SpriteStudio-Docs/ai/docs/).
 - [SpriteStudio-SDK](https://github.com/cri-middleware/SpriteStudio-SDK) — the SDK itself, providing `libssruntime` / `libssconverter`.
 - [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) — a standalone desktop GUI for converting `.sspj` without a player.

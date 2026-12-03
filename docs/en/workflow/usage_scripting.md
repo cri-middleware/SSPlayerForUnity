@@ -2,131 +2,23 @@
 
 [← Back to documentation index](../index.md)
 
-This page explains how to control `SpriteStudioPlayer` / `SpriteStudioGraphic` from Unity C# scripts. In line with Unity's design philosophy, it provides playback control via simple method calls, and event integration through **both C# events and inspector-wireable `UnityEvent`s**, making it easy to embed into game logic.
+This page covers what a C# script does with `SpriteStudioPlayer` / `SpriteStudioGraphic` once playback runs: receiving events, as C# events or as `UnityEvent`s wired in the Inspector, following a part, testing a click against the parts, overriding parts, replacing textures, and driving a player from Timeline. Giving a component an asset, starting playback and controlling it are on [Playing from a Script](./script_playback.md).
 
-`SpriteStudioPlayer` (world) and `SpriteStudioGraphic` (Canvas) share **the same playback control API and event notification API**. The code on this page works as-is on either component, except where a section says it is `SpriteStudioPlayer` only (Flip X / Offset / sorting, Part Tracking, Timeline).
-
-The namespace is `SpriteStudio.Runtime`.
+The samples are members of a `MonoBehaviour` that holds the component in a field:
 
 ```csharp
 using SpriteStudio.Runtime;
+using UnityEngine;
+
+public class RingoScript : MonoBehaviour
+{
+    [SerializeField] private SpriteStudioPlayer _player;
+
+    // the samples on this page go here
+}
 ```
 
-## Starting Playback
-
-```csharp
-[SerializeField] private SpriteStudioPlayer _player;
-
-// Specify an animation and load its data (does not start playback yet)
-_player.SetAnimation("walk");
-// Start playback
-_player.Play();
-```
-
-`SetAnimation()` loads the animation's data and **waits on the first frame** (it does not start playback). Calling `Play()` afterward starts playback from that point. Selecting the animation that is already set up does nothing at all — the playhead, the playback state, the section and the loop count stay as they are — so a state machine can call `SetAnimation(state.clip)` every frame. To restart it, call `Play()`.
-
-Your playback settings hold across the switch: `SpeedScale`, `FrameSkipEnabled`, a frame-rate override and `PlaybackDirection` / `PlaybackStyle` all describe the playback rather than the clip, so the runtime keeps them, and the component puts `LoopCount` back because that one is per-transition. What does reset is the playhead — it waits on the first frame — and the playback section, whose frame numbers mean nothing against a different animation.
-
-## Playback Control API
-
-| Member | Kind | Description |
-|---|---|---|
-| `SetAnimation(string animName)` | Method | Specify an animation and load its data (does not start playback). Returns `true` on success |
-| `Play()` | Method | Start playing the set-up animation from the start of its section (the end of it when `PlaybackDirection` is `Backward`) |
-| `Play(float startFrame)` | Method | Start playing the set-up animation from the specified frame |
-| `Pause()` | Method | Hold playback on the current frame. Idempotent, and ignored while nothing is playing |
-| `Resume()` | Method | Lift a `Pause()`, carrying on from the same frame. Idempotent. `Play()` rewinds to the beginning, so it cannot be used to resume |
-| `Stop()` | Method | Stop playback. The playhead **stays where it stands** — nothing rewinds, so the frame it stopped on keeps drawing. `Play()` is what returns to the start |
-| `StopAllSounds()` | Method | Stop every sound the built-in playback has started. Nothing else stops one (see the note under Event Notifications) |
-| `IsPlaying` | `bool` (read) | Whether a playback session is active (`true` even while paused) |
-| `IsPausing` | `bool` (read) | Whether currently paused |
-| `IsFinished` | `bool` (read) | Whether every configured loop has played. A **state**, not a pulse — it latches on completion and holds until the next `Play()` or a switch to another animation, so `Play(); yield return new WaitUntil(() => player.IsFinished);` waits for the run you just started. Never true under an infinite `LoopCount`, and **not raised by `Stop()`** — a commanded stop is not a completion, which is what separates it from `!IsPlaying` |
-| `IsPlayingForward` | `bool` (read) | Which way the playhead is **actually** travelling. `PlaybackDirection` is only the configured heading: on a `PlaybackStyle.PingPong` return leg this reads `false` while `PlaybackDirection` is still `Forward`. **Gate audio on it** — SpriteStudio has no reverse audio, so a key crossed on a backward leg is not meant to sound |
-| `FrameNo` | `float` | Current frame. Use `set` to seek to an arbitrary frame (fractional allowed) |
-| `TotalFrames` | `int` (read) | Frames in the range being played, both ends inclusive — the section when `SetAnimationSection` set one (`0` when not loaded) |
-| `FrameRate` | `int` | Playback frame rate (fps). Use `set` to change at runtime. `0` or less is not a value but a **clearing of the override**: the rate falls back to the one the clip was authored at. The getter always reports the effective rate, so writing `0` and reading it back returns the clip's own fps (e.g. `60`) |
-| `PlaybackDirection` | `enum` | The configured heading (`Forward` / `Backward`) |
-| `PlaybackStyle` | `enum` | What the playhead does at the far end (`Normal` / `PingPong`) |
-| `SetAnimationSection(int start, int end)` | Method | Limit the playback range by frame, both ends included. An end outside the animation (`-1`, say) is the animation's edge on that side. Returns `false`, changing neither the section nor the playhead, when both ends are inside the animation and the end is before the start; the first refusal of a pair logs a warning |
-| `SetAnimationSectionByLabel(string startLabel, string endLabel, int startOffset = 0, int endOffset = 0)` | Method | `SetAnimationSection` with the ends named by labels of the current animation: from `startLabel`'s frame plus `startOffset` to `endLabel`'s frame plus `endOffset`, as an Instance part's start and end labels are. `_start` and `_end` name the animation's own first and last frame. Returns `false`, changing neither the section nor the playhead, when the animation has no such label or the frames it lands on are a section `SetAnimationSection` refuses; the first failure logs a warning |
-| `GetLabelTable(string animationName = null)` | Method | The labels of an animation (the current one when omitted) in frame order, with its own first and last frame (`StartFrame` / `EndFrame`). `null` when the asset has no such animation, or, with the name omitted, before one is set up. Each entry of `Labels` has a `Name` and a `Frame`; `TryGetFrame(label, out frame)` looks one up. Read out of the asset on every call |
-
-The players advance and build their meshes early in **LateUpdate** (`DefaultExecutionOrder(-100)`), after every `Update`, the Timeline and the Animator have run. A call made from your `Update` — `SetAnimation`, `Play`, a seek through `FrameNo` — is therefore drawn in the same frame, as a change to an Animator is; one made from your own `LateUpdate` is drawn in the next.
-
-### Example: Pause and Resume
-
-```csharp
-_player.Pause();    // hold on the current frame
-_player.Resume();   // carry on from it
-
-// One-tap transport for a play/pause button:
-if (_player.IsPausing) _player.Resume();
-else if (_player.IsPlaying) _player.Pause();
-else _player.Play();   // stopped — Play() starts over from the section start
-```
-
-### Example: Seek and Section Playback
-
-```csharp
-_player.SetAnimation("attack");
-_player.SetAnimationSection(10, 30); // only frames 10-30; the playhead moves to frame 10
-_player.Play();
-_player.FrameNo = 20f;               // seek anywhere inside the section
-
-// _player.SetAnimationSectionByLabel("loop_start", "loop_end"); // or name the ends by labels
-```
-
-### Example: Reverse and Ping-Pong
-
-```csharp
-_player.SetAnimation("walk");
-_player.PlaybackDirection = SpriteStudioPlaybackDirection.Backward;
-_player.PlaybackStyle = SpriteStudioPlaybackStyle.PingPong;
-_player.Play();
-```
-
-> `PlaybackDirection` / `PlaybackStyle` survive a `SetAnimation()`. They have no inspector default, so a component starts Forward / Normal until a script says otherwise. They live in the runtime, not in a serialized field: disabling the component (or setting `AnimeAsset` to `null`) discards them, and a component enabled again starts Forward / Normal, so set them again after it is enabled. A `FrameRate` override is discarded the same way. What a switch does reset is the heading inside a round trip: a new animation always starts on the outward leg. `SetPlaybackDirection(direction, style)` sets both in one call.
-
-> Disabling the component (or setting `AnimeAsset` to `null`) discards the runtime and everything it holds: besides these, the part overrides (`Permanent` ones too), the track stack, the section, the pause and the playhead. It also stops drawing, on both components. Only the **Cellmap Texture Overrides** stay, being serialized.
-
-## Playback Parameter Properties
-
-These properties correspond to the inspector items. Changing them at runtime is reflected in the runtime immediately. The inspector items can also be keyed in an AnimationClip or a Timeline Animation Track — **Flip X**, **Offset**, **Speed Scale** and so on — and the player takes each keyed value up after the evaluation, as a `SpriteRenderer` takes a keyed **Flip X**.
-
-| Property | Type | Description |
-|---|---|---|
-| `AnimeAsset` | `SpriteStudioAnimeAsset` | Playback target asset (swappable). What the runtime held for the old asset does not carry over, and on the next frame the new one starts **Animation Name** as an enable does, unless a script has selected an animation first |
-| `CurrentAnimation` | `string` | Animation name (read-only: switch it with `SetAnimation()`) |
-| `AnimationNames` | `string[]` | The names of the asset's animations (read-only; empty when no asset is assigned) |
-| `AutoPlay` | `bool` | Auto-play at startup and each time the component is enabled again |
-| `LoopCount` | `int` | Loop count (`-1` or `0` = infinite / `n` = n times) |
-| `SpeedScale` | `float` | Playback speed multiplier. Read back from the runtime, which clamps `0` and negatives to a **stop** (reverse is `PlaybackDirection`'s job), so `-1` reads back as `0` |
-| `SubFrameEnabled` | `bool` | Sub-frame interpolation |
-| `FrameSkipEnabled` | `bool` | Real-time tracking (see [Advanced Settings](./tips.md)) |
-
-`SpriteStudioPlayer` (world) only: `SortingLayerName` / `SortingOrder` / `PixelsPerUnit`, plus the three below.
-
-| Property | Type | Description |
-|---|---|---|
-| `FlipX` | `bool` | Mirror the drawn animation horizontally, in the manner of `SpriteRenderer.flipX` |
-| `FlipY` | `bool` | Mirror it vertically |
-| `Offset` | `Vector2` | Shift it by this many Unity units of the GameObject's space (applied after `PixelsPerUnit`; the Transform's scale applies) |
-
-All three change only what the player draws — the `Transform` is untouched, so the GameObject's children and
-colliders stay where they are. That is the point: negating `transform.localScale.x` to mirror a character
-drags its weapon mount, hitboxes and particle systems along with it, while `FlipX` does not.
-
-```csharp
-// Face the way we are walking without disturbing anything parented to us.
-_player.FlipX = _velocity.x < 0f;
-```
-
-Registered part trackers follow the mirrored pose, so an object pinned to a part stays pinned across a flip.
-A mirror is not a rotation, though, so the mirroring itself reaches the tracked object only when its
-`driveScale` is on (it arrives as a negative scale); position is exact either way, but orientation comes
-with caveats — see ["What mirroring costs you"](#what-mirroring-costs-you).
-
-`SpriteStudioGraphic` (uGUI) does not have these; its size and placement come from the `RectTransform`, **Fit** and **Align**.
+They work as-is with the field declared as a `SpriteStudioGraphic`, except where a section says it is `SpriteStudioPlayer` only (Part Tracking, Timeline).
 
 ## Event Notifications
 
@@ -230,7 +122,7 @@ struct SpriteStudioAudio
 
 ### Implementation Example: Continuous Animation Playback
 
-An implementation example that automatically transitions to the "idle" animation when the "attack" animation finishes.
+An implementation example that automatically goes back to the idle animation, `wait1`, when the `attack1` animation finishes.
 
 `LoopCount` belongs to the component, not to an animation: it is applied to whatever animation you set next. The default `-1` never finishes, so give the one-shot animation a finite count first and put `-1` back for the one that follows.
 
@@ -248,17 +140,17 @@ void OnDisable()
 void PlayAttack()
 {
     _player.LoopCount = 1;      // finite, so OnAnimationFinished can fire
-    _player.SetAnimation("attack");
+    _player.SetAnimation("attack1");
     _player.Play();
 }
 
 void HandleFinished()
 {
     // Return to the idle state when the attack finishes
-    if (_player.CurrentAnimation == "attack")
+    if (_player.CurrentAnimation == "attack1")
     {
-        _player.LoopCount = -1; // LoopCount carries over: let idle loop
-        _player.SetAnimation("idle");
+        _player.LoopCount = -1; // LoopCount carries over: let wait1 loop
+        _player.SetAnimation("wait1");
         _player.Play();
     }
 }
@@ -272,17 +164,19 @@ void HandleFinished()
 An implementation example that receives UserData set in SpriteStudio (playing footsteps, triggering attack hit detection, etc.) and processes it on the game side.
 
 ```csharp
+[SerializeField] private AudioSource _footsteps;
+
 void HandleUserData(SpriteStudioUserData data)
 {
     // Example: branch processing based on a string
     if (data.HasString && data.StringValue == "play_footstep")
     {
-        _audioSource.Play();
+        _footsteps.Play();
     }
     else if (data.HasString && data.StringValue == "attack_hit")
     {
         // Example of passing damage amount, etc. as an integer value
-        if (data.HasInt) SpawnHitbox(data.IntValue);
+        if (data.HasInt) SpawnHitbox(data.IntValue); // a method of your own
     }
 }
 ```
@@ -311,20 +205,27 @@ Configure it by adding entries to the **Part Trackers** list of `SpriteStudioPla
 
 ### Registering from a Script
 
-Trackers can also be registered and removed at runtime instead of through the inspector.
+Trackers can also be registered and removed at runtime instead of through the inspector. `hand_R` and `effect_root` stand for parts of your own animation; `GetPartNames()` lists the names.
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+[SerializeField] private Transform _weapon;
+[SerializeField] private Transform _effect;
 
-// Register at runtime (position and rotation only, by default)
-player.RegisterPartTracker("hand_R", weapon.transform);
+void Start()
+{
+    // Register at runtime (position and rotation only, by default)
+    _player.RegisterPartTracker("hand_R", _weapon);
 
-// Also reflect inherited scale, and deactivate the target on hidden frames
-player.RegisterPartTracker("effect_root", effect.transform,
-    driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+    // Also reflect inherited scale, and deactivate the target on hidden frames
+    _player.RegisterPartTracker("effect_root", _effect,
+        driveScale: true, onHide: SpriteStudioPartTrackerHide.Deactivate);
+}
 
-// Remove (deletes every entry targeting that Transform)
-player.UnregisterPartTracker(weapon.transform);
+void DropWeapon()
+{
+    // Remove (deletes every entry targeting that Transform)
+    _player.UnregisterPartTracker(_weapon);
+}
 ```
 
 | Method | Description |
@@ -332,6 +233,7 @@ player.UnregisterPartTracker(weapon.transform);
 | `RegisterPartTracker(partName, target, driveScale, onHide, drivePosition, driveRotation)` | Adds a tracker and returns the created entry (the last four are optional; `drivePosition` / `driveRotation` default on, `driveScale` off) |
 | `UnregisterPartTracker(target)` | Removes every entry targeting that `Transform` and returns the number removed |
 | `TryGetPartHidden(partName, out bool hidden)` | Whether the part is hidden on the current frame. Returns `false` if the part is unknown |
+| `TryGetPartSkinnedMesh(partName, out bool isSkinnedMesh)` | Whether the part is a bone-skinned mesh part, which a tracker cannot follow (see the note above). Returns `false` if the part is unknown |
 | `TryGetPartTransform(partName, out Matrix4x4 matrix)` | The part's transform for the current frame (player-local, with `1 / PixelsPerUnit`, `FlipX` / `FlipY` and `Offset` already folded in) |
 
 > When you only need the part's position at a single moment (a projectile spawn point, for example) rather than continuous following, calling `TryGetPartTransform()` directly is simpler than registering a tracker.
@@ -406,27 +308,30 @@ public class PartClick : MonoBehaviour, IPointerClickHandler
 }
 ```
 
-For `SpriteStudioPlayer`, turn a world position into the player's local space with `transform.InverseTransformPoint` first.
+Put the script on the `SpriteStudioGraphic`'s GameObject or on a parent of it: uGUI hands a click to the object under the pointer and then up through its parents. For `SpriteStudioPlayer`, turn a world position into the player's local space with `transform.InverseTransformPoint` first.
 
 ## Part Overrides (Part Color / Cell / Visibility)
 
 Per-part runtime overrides let a script say "make this part this color / this cell / hidden **now**". An override wins over both the keyframe and any animation blending, so it does not have to fight the animation. Available on both `SpriteStudioPlayer` and `SpriteStudioGraphic`.
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void OverrideBody()
+{
+    // Tint a part red (multiply). Applies to normal (image) parts.
+    _player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
 
-// Tint a part red (multiply). Applies to normal (image) parts.
-player.SetPartColorOverride("body", Color.red, SpriteStudioBlendOp.Mul);
+    // Make a part draw a different cell (cellmap name is written without ".ssce").
+    _player.SetPartCellOverride("body", "Ringo", "effect3");
 
-// Make a part draw a different cell (cellmap name is written without ".ssce").
-player.SetPartCellOverride("body", "Ringo", "effect3");
+    // Force-hide a part, cascading to its descendants.
+    _player.SetPartVisibilityOverride("body", hide: true, cascade: true);
+}
 
-// Force-hide a part, cascading to its descendants.
-player.SetPartVisibilityOverride("body", hide: true, cascade: true);
-
-// Revert
-player.ClearPartColorOverride("body");
-player.ClearAllPartOverrides();
+void RevertBody()
+{
+    _player.ClearPartColorOverride("body");
+    _player.ClearAllPartOverrides();
+}
 ```
 
 | Method | Description |
@@ -468,15 +373,19 @@ Replace the texture bound for a cellmap (external texture), **at runtime and for
 ### Example: Changing an Outfit
 
 ```csharp
-var player = GetComponent<SpriteStudioPlayer>();
+void WearSailorUniform()
+{
+    // The cellmap name is the SpriteStudio-defined name. Discover the replaceable names with
+    // GetReplaceableTextureNames(); the inspector's "Cellmap Texture Overrides" list takes the same names as text.
+    var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // replacement (should share the original's size / atlas layout)
+    _player.SetCellmapTexture("Clothes 1", sailorUniform);
+}
 
-// The cellmap name is the SpriteStudio-defined name. Discover the replaceable names with
-// GetReplaceableTextureNames(); the inspector's "Cellmap Texture Overrides" list takes the same names as text.
-var sailorUniform = Resources.Load<Texture2D>("SailorUniform"); // replacement (should share the original's size / atlas layout)
-player.SetCellmapTexture("Clothes 1", sailorUniform);
-
-// Restore the original texture (pass null).
-player.SetCellmapTexture("Clothes 1", null);
+void RestoreOutfit()
+{
+    // Restore the original texture (pass null).
+    _player.SetCellmapTexture("Clothes 1", null);
+}
 ```
 
 You do not need a separate asset per outfit: one animation drives an efficient avatar system where only the texture is swapped.

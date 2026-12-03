@@ -8,9 +8,6 @@ namespace SpriteStudio.Editor
     {
         private static System.Collections.Generic.HashSet<string> delayedSsabChecks = new System.Collections.Generic.HashSet<string>();
         private static bool isDelayCallRegistered = false;
-        // Session-scoped dirty check so an unchanged .sspj (matching mtime) is not reconverted on every import.
-        private static readonly System.Collections.Generic.Dictionary<string, System.DateTime> convertedSspjMtime
-            = new System.Collections.Generic.Dictionary<string, System.DateTime>();
 
         void OnPreprocessTexture()
         {
@@ -19,7 +16,7 @@ namespace SpriteStudio.Editor
                 string dir = Path.GetDirectoryName(assetPath);
                 if (Directory.Exists(dir))
                 {
-                    bool isSpriteStudioTexture = Directory.GetFiles(dir, "*.sspj").Length > 0 || Directory.GetFiles(dir, "*.ssab").Length > 0;
+                    bool isSpriteStudioTexture = Directory.GetFiles(dir, "*.ssab").Length > 0;
                     if (isSpriteStudioTexture)
                     {
                         var textureImporter = (TextureImporter)assetImporter;
@@ -50,12 +47,7 @@ namespace SpriteStudio.Editor
 
             foreach (string str in importedAssets)
             {
-                if (str.EndsWith(".sspj"))
-                {
-                    // Start async conversion (SpriteStudioConversionRunner refreshes on completion)
-                    ConvertSspj(str);
-                }
-                else if (str.EndsWith(".ssab"))
+                if (str.EndsWith(".ssab"))
                 {
                     delayedSsabChecks.Add(str.Replace("\\", "/"));
                 }
@@ -283,46 +275,6 @@ namespace SpriteStudio.Editor
         {
             if (!mat.HasProperty("_MainTex") || mat.mainTexture != null) return false;
             mat.mainTexture = texture;
-            return true;
-        }
-
-        [InitializeOnLoadMethod]
-        private static void WatchConversionResults()
-        {
-            SpriteStudioConversionRunner.JobFinished += OnConversionFinished;
-        }
-
-        /// <summary>
-        /// The mtime recorded before a conversion starts is what keeps an unchanged .sspj from being
-        /// reconverted on every import. A conversion that failed converted nothing, so its record goes:
-        /// otherwise the file is skipped for the rest of the session and reimporting it -- the obvious
-        /// thing to try after fixing whatever the converter complained about -- does nothing at all.
-        /// </summary>
-        private static void OnConversionFinished(string sspjPath, bool succeeded)
-        {
-            if (succeeded || string.IsNullOrEmpty(sspjPath)) return;
-            convertedSspjMtime.Remove(Path.GetFullPath(sspjPath));
-        }
-
-        private static bool ConvertSspj(string sspjPath)
-        {
-            string sspjAbsolutePath = Path.GetFullPath(sspjPath);
-
-            // Dirty check: don't reconvert an unchanged .sspj (matching mtime) on every import.
-            // Prevents wasteful reconversion (chaining) on no-op reimports or on the Refresh after a
-            // conversion completes. If the mtime changed, convert. If it can't be read, convert to be safe.
-            try
-            {
-                var mtime = File.GetLastWriteTimeUtc(sspjAbsolutePath);
-                if (convertedSspjMtime.TryGetValue(sspjAbsolutePath, out var prev) && prev == mtime)
-                {
-                    return false; // Already converted the latest version this session
-                }
-                convertedSspjMtime[sspjAbsolutePath] = mtime;
-            }
-            catch { /* If the mtime can't be read, convert */ }
-
-            SpriteStudioImporterWindow.RunConvertDirect(sspjAbsolutePath);
             return true;
         }
     }

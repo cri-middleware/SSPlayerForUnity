@@ -2,7 +2,10 @@
 
 [← ドキュメント目次へ戻る](../index.md)
 
-ここでは、`.sspj` をインポートしてからアニメーションを再生するまでの最短手順を説明します。インポートの詳細は [アセットのインポートとエディタ連携](./usage_asset_pipeline.md)、スクリプトによる制御は [スクリプト制御とイベント](./usage_scripting.md) を参照してください。
+ここでは、`.sspj` をインポートしてからアニメーションを再生するまでの最短手順を説明します。インポートの詳細は [アセットのインポートとエディタ連携](./usage_asset_pipeline.md)、スクリプトからの再生は [スクリプトから再生する](./script_playback.md) を参照してください。
+
+> [!NOTE]
+> パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
 
 ## 1. アニメーションをインポートする
 
@@ -10,7 +13,7 @@
 2. **Output Folder**（出力先）を設定します（既定は `Assets/ssab_generated`）。
 3. SpriteStudio で作成した `.sspj` ファイルを、ウィンドウのドロップ領域へドラッグ＆ドロップします。
 
-変換が完了すると、出力先に `SpriteStudioAnimeAsset`（`.ssab` を内包した ScriptableObject）が生成されます。
+変換が完了すると、出力先に `<sspj の名前>/` ができます。その中では、プロジェクトの `.ssae`（アニメーションパック）が 1 本ずつ、SpriteStudio のアイコンが付いた `.ssab` になっています。これが `SpriteStudioAnimeAsset`（ScriptableObject）で、次に配置するものです。Ringo からは、キャラクターのアニメーションが入った `Ringo.ssab` と `Ringo_tyu.ssab` の 2 つができます。Project ウィンドウでは拡張子なしで表示されます。
 
 > [!TIP]
 > 手元に `.sspj` がまだ無い状態で試したい場合は、[SpriteStudio 公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo)、エフェクトを含むものなら [パーティクル](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) が手頃です。ダウンロードした `.sspj` を、上と同じ手順でドロップしてください。
@@ -47,7 +50,7 @@
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/3-setup_drag_and_drop.webm" type="video/webm">
 > </video>
-> <img src="../assets/3-setup_drag_and_drop.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/3-setup_drag_and_drop.webp" alt="プロジェクトウィンドウからドラッグした Ringo がシーンに置かれ、続けて騎士のアセット 3 つをまとめてドラッグすると SpriteStudioPlayer / SpriteStudioGraphic (Canvas UI) のメニューが出て一度に置かれ、Play モードで全員が再生される。" width="100%" style="display: none;" loading="lazy">
 
 ### 方法 B: コンポーネントを手動で追加する
 
@@ -83,11 +86,15 @@ public class Sample : MonoBehaviour
 
     void Start()
     {
-        _player.SetAnimation("walk"); // アニメーションを指定（データをロード）
+        _player.SetAnimation("walk"); // 再生するアニメーションを選ぶ
         _player.Play();               // 再生開始
     }
 }
 ```
+
+シーンの GameObject に追加し、その **Player** フィールドへプレイヤーをドラッグします。`walk` は Ringo のアニメーションの 1 つです。自分のアセットのアニメーション名は **Animation Name** に並びます。
+
+スクリプトからアセットを渡す方法、スクリプトでコンポーネントを追加する方法、一時停止・停止は [スクリプトから再生する](./script_playback.md) にあります。
 
 ## インスペクタの主な設定項目
 
@@ -102,7 +109,7 @@ public class Sample : MonoBehaviour
 | **Auto Play** | `true` | シーンの実行起動時と、コンポーネントを再び有効にしたときに自動再生するか |
 | **Loop Count** | `-1` | ループ回数（`-1` = 無限 / `1` = 1 回 / `n` = n 回 / `0` = 無限、`-1` の別名） |
 | **Speed Scale** | `1.0` | 再生速度の倍率（`0`〜`4` のスライダー。`0` は停止） |
-| **Frame Skipping** | `true` | 実時間追従。ON = 経過時間ぶん進める / OFF = 毎 update で 1 フレームずつ |
+| **Frame Skipping** | `true` | 実時間追従。ON = 経過時間ぶん進める / OFF = フレームを飛ばさず、update が追いつかないときは実時間より遅れる |
 | **Sub-Frame Interpolation** | `false` | フレーム間補間（サブフレーム描画）を行うか |
 
 音声の項目も共通です。
@@ -144,7 +151,7 @@ uGUI の `Graphic` 由来の **Color** / **Material** / **Raycast Target** / **R
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/4-inspector_preview.webm" type="video/webm">
 > </video>
-> <img src="../assets/4-inspector_preview.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/4-inspector_preview.webp" alt="Play モード中に Sprite Studio Player のインスペクタで Animation Name を wait1 から run に切り替え、Speed Scale を 0 から 4 近くまでドラッグし、Animation Name を jump に切り替えると、Game ビューがそのたびに追従する。" width="100%" style="display: none;" loading="lazy">
 
 ## 編集モードでのプレビュー
 
@@ -168,4 +175,4 @@ uGUI の `Graphic` 由来の **Color** / **Material** / **Raycast Target** / **R
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/6-mask.webm" type="video/webm">
 > </video>
-> <img src="../assets/6-mask.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/6-mask.webp" alt="Canvas の下に uGUI の Scroll View を作り、SpriteStudioGraphic として置いた Ringo をその Content へ移すと、Play モードでスクロールしたときに Ringo がビューの端でクリップされる。" width="100%" style="display: none;" loading="lazy">

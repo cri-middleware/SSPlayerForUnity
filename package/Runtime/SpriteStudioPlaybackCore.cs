@@ -150,20 +150,21 @@ namespace SpriteStudio.Runtime
             if (!Internal.SetupAnimation(animationName))
             {
                 // Name the pack as well as the name asked for: it is what separates a typo from a name
-                // that belongs to a different asset. The names that
-                // WOULD have worked are not listed -- AnimationNames is public on both components, and the
-                // inspector's Animation Name dropdown is built from it.
+                // that belongs to a different asset. End with the names it does have: a script, or a tool
+                // writing the serialized field, has no Animation Name dropdown to look them up in, and would
+                // otherwise go on guessing.
                 if (_reportedMissingAnimation != animationName)
                 {
                     _reportedMissingAnimation = animationName;
                     // The runtime's own reason, verbatim: a missing name is the common case and not the only
                     // one. The same call fails with "SSAB data is not loaded" on a player still waiting for
-                    // its asset to finish importing.
+                    // its asset to finish importing, and then there are no names to offer.
                     string reason = Internal.LastErrorMessage;
                     string because = reason == null ? "" : $" -- {reason}";
+                    string has = QuotedAnimationNames();
                     Debug.LogWarning(
-                        $"[{Who(context)}] '{PackName}' could not select animation '{animationName}'{because}. " +
-                        "Check AnimationNames for what it does have.", context);
+                        $"[{Who(context)}] '{PackName}' could not select animation '{animationName}'{because}." +
+                        (has.Length > 0 ? $" It has {has}." : ""), context);
                 }
                 return false;
             }
@@ -258,6 +259,16 @@ namespace SpriteStudio.Runtime
         private static string Who(Object context) => context != null ? context.GetType().Name : nameof(SpriteStudioPlaybackCore);
 
         private string PackName => _loadedAsset != null ? _loadedAsset.name : "the loaded pack";
+
+        // The loaded pack's animation names, each quoted, comma-separated; empty when nothing is loaded.
+        private string QuotedAnimationNames()
+        {
+            int count = Internal.GetAnimationCount();
+            if (count == 0) return "";
+            var quoted = new string[count];
+            for (int i = 0; i < count; i++) quoted[i] = $"'{Internal.GetAnimationName(i)}'";
+            return string.Join(", ", quoted);
+        }
 
         // A component that is not enabled has no runtime, so what it was told to do goes nowhere. Warned about
         // once per component: a script doing this in a loop would otherwise fill the Console.

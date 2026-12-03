@@ -62,6 +62,10 @@ namespace SpriteStudio.Runtime
                 SetLayoutDirty();
 #if UNITY_EDITOR
                 _appliedAsset = _animeAsset;
+                // Loading the pack dropped the animation the preview had set up, and LateUpdate finds nothing to
+                // reload, so it would draw nothing; an inspector swap is set up again by OnValidate, which a
+                // script never calls.
+                if (!Application.isPlaying) _editPreviewNeedsSetup = true;
 #endif
             }
         }
@@ -169,9 +173,9 @@ namespace SpriteStudio.Runtime
             }
         }
 
-        [Tooltip("Real-time tracking (timed). ON: advance by elapsed time even when frames drop under load. OFF (fixed): always advance exactly one frame per update (frame-by-frame).")]
+        [Tooltip("Real-time tracking (timed). ON: advance by elapsed time even when frames drop under load. OFF (fixed): never skip a frame, and fall behind the clock instead when updates cannot keep up.")]
         [SerializeField] private bool _skipFrames = true;
-        /// <summary>On: playback follows elapsed time, skipping frames under load. Off: each update advances exactly one frame.</summary>
+        /// <summary>On: playback follows elapsed time, skipping frames under load. Off: no frame is skipped, and playback falls behind the clock instead when updates cannot keep up.</summary>
         public bool FrameSkipEnabled
         {
             get => _core.Internal != null ? _core.Internal.IsFrameSkipEnabled() : _skipFrames;
@@ -1092,7 +1096,9 @@ namespace SpriteStudio.Runtime
                 string previewAnimation = string.IsNullOrEmpty(_animationName)
                     ? _core.Internal.GetAnimationName(0)
                     : _animationName;
-                if (string.IsNullOrEmpty(previewAnimation) || !_core.Internal.SetupAnimation(previewAnimation)) return false;
+                // Through the core, for its warning: a name the pack lacks otherwise draws nothing with nothing
+                // in the Console, until Play mode.
+                if (string.IsNullOrEmpty(previewAnimation) || !_core.SetAnimation(previewAnimation, this)) return false;
                 _core.Internal.SetFrame(_core.Internal.GetAnimationSectionStart());
                 _editPreviewNeedsSetup = false;
             }

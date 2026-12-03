@@ -19,7 +19,7 @@
 
 プロジェクト作成時のテンプレートは **2D / 3D のどちらでも構いません**。本パッケージが要求するのはレンダーパイプラインが URP または Built-in であることで、テンプレートの種別ではありません。URP では **Universal Renderer** でも、2D テンプレートが設定する **2D Renderer** でも同じように描画されます。どちらでもライティングは受けず、Sprite-Unlit-Default を使うスプライトと同じく Light 2D の影響を受けません。
 
-> **導入時に再起動を求められた場合:** エディタの起動中にプロジェクトの Burst が別バージョンへ変わると、Unity が **Burst Package Update Detected** ダイアログを表示します。本パッケージ固有のエラーではありません。**Restart Now**（Burst のバージョンによっては **OK** を選んでから手動で）エディタを再起動してください。再起動するまでは Burst コンパイルが停止したままになり、再生が大幅に遅くなります。
+> **導入時に再起動を求められた場合:** エディタの起動中にプロジェクトの Burst が別バージョンへ変わると、Unity が **Burst Package Update Detected** ダイアログを表示します。**Restart Now**（Burst のバージョンによっては **OK** を選んでから手動で）エディタを再起動してください。再起動するまでは Burst コンパイルが停止したままになり、再生が大幅に遅くなります。
 
 ### 対応プラットフォーム
 
@@ -44,12 +44,17 @@
 
 パッケージは npm に [`jp.co.cri-mw.spritestudio.ssplayer-unity`](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity) として公開しています。プロジェクトごとに一度、npm を `jp.co.cri-mw` scope の registry として登録してから、名前でインストールします。
 
-1. **Edit > Project Settings > Package Manager** を開き、**Scoped Registries** に次の項目を追加して保存します。
-   - **Name**: `npmjs`（任意の名前で構いません）
-   - **URL**: `https://registry.npmjs.org`
-   - **Scope(s)**: `jp.co.cri-mw`
+1. **Edit > Project Settings > Package Manager** を開き、**Scoped Registries** の一覧の下にある **＋** を押して次の項目を入力し、**Save** を押します。
+    - **Name**: `npmjs`（任意の名前で構いません）
+    - **URL**: `https://registry.npmjs.org`
+    - **Scope(s)**: `jp.co.cri-mw`
+
+    ![Project Settings の Package Manager のページで、Scoped Registries に新しい項目（Name は npmjs、URL は https://registry.npmjs.org、Scope(s) は jp.co.cri-mw）を入力したところ。一覧の下の ＋ と Save ボタンを枠で囲んでいる。](../assets/install-scoped-registry.webp)
+
 2. **Window > Package Manager** を開き、左上の **＋** ボタンから **Install package by name...** を選びます。
-3. 名前に `jp.co.cri-mw.spritestudio.ssplayer-unity`、バージョンにインストールするバージョンを入力し、**Install** を押します。[npm のバージョン一覧](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity?activeTab=versions)は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) と同じです。
+3. 名前に `jp.co.cri-mw.spritestudio.ssplayer-unity` を入力し、**Install** を押します。**Version** を空にすると最新のバージョンが入ります。バージョンを選ぶ場合は [npm のバージョン一覧](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity?activeTab=versions)から入力してください。一覧は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) と同じです。
+
+    ![Package Manager ウィンドウで、＋ メニューから Install package by name を開いたところ。名前に jp.co.cri-mw.spritestudio.ssplayer-unity を入力し、Version は空のまま、Install ボタンを枠で囲んでいる。左の My Registries には npmjs が並んでいる。](../assets/install-by-name.webp)
 
 同じ 2 つの設定は、`Packages/manifest.json` に直接書いても構いません。既にある項目の隣に足し、`X.Y.Z` をインストールするバージョンに置き換えます。
 
@@ -71,8 +76,8 @@
 ### tarball から
 
 1. パッケージの tarball をダウンロードします。下記の恒久リンクは常に最新リリースを指します。
-   - [`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz)
-   - 特定バージョンを選びたい場合は、[GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) ページから `.tgz` アセットをダウンロードしてください。
+    - [`jp.co.cri-mw.spritestudio.ssplayer-unity.tgz`](https://github.com/cri-middleware/SSPlayerForUnity/releases/latest/download/jp.co.cri-mw.spritestudio.ssplayer-unity.tgz)
+    - 特定バージョンを選びたい場合は、[GitHub Releases](https://github.com/cri-middleware/SSPlayerForUnity/releases) ページから `.tgz` アセットをダウンロードしてください。
 2. Unity メニューから **Window > Package Manager** を開きます。
 3. 左上の **＋** ボタンから **Install package from tarball...** を選び、ダウンロードしたファイルを選択します。
 

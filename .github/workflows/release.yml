@@ -5,14 +5,27 @@ name: Release
 # tag). The tag names the Release, and scripts/build-release.sh reads it from
 # the ref rather than being told it.
 #
-# Dispatching from a branch, or from a tag with upload_release turned off, is a
+# Dispatching from a branch, or from a tag with both inputs turned off, is a
 # package build — the tarball is produced, checked and kept as a workflow
 # artifact, and no Release is created.
+#
+# On a v* tag, with or without upload_release, publish_npm stages the signed
+# tarball on npm through trusted publishing, unless npm already has that version,
+# staged or published, under the dist-tag scripts/npm-dist-tag.sh picks. Nothing
+# is public until a maintainer approves it with 2FA, on npmjs.com or with
+# `npm stage approve` (RELEASING.md, step 6). Staging needs no secret: the
+# package on npm has a trusted publisher for this repository and this workflow
+# file, allowed to stage, and the job's id-token is what npm trusts.
 on:
   workflow_dispatch:
     inputs:
       upload_release:
         description: 'Draft the GitHub Release, to publish by hand. Only from a v* tag that has no Release yet; from a branch the run is a build.'
+        required: false
+        default: true
+        type: boolean
+      publish_npm:
+        description: 'Stage the tarball on npm, for a maintainer to approve. Only from a v* tag, with or without upload_release.'
         required: false
         default: true
         type: boolean
@@ -22,6 +35,8 @@ on:
 permissions:
   contents: read
 
+# An npm version is immutable once published, so two of these must never
+# overlap, and a queued one must not be cancelled half way.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -32,6 +47,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write # softprops/action-gh-release creates the GitHub Release
+      id-token: write # trusted publishing on npm
     env:
       # The signing gate, set once at the job level so the step conditions below
       # can read it -- `secrets` is not available in an `if:`, `env` is. An absent
@@ -71,6 +87,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
+          # The registry the staging step's trusted publishing talks to, set the
+          # way npm's own trusted publishing example sets it.
+          registry-url: 'https://registry.npmjs.org'
 
       # The ref decides what the run is: a v* tag is a release, anything else is
       # a build, kept on the run and drafting nothing. A tag that already has a
@@ -187,7 +206,6 @@ jobs:
           # The ref this was dispatched from, which the decision above has
           # established is a v* tag — the same string build-release.sh reported.
           tag_name: ${{ github.ref_name }}
-          name: SpriteStudio Player for Unity ${{ github.ref_name }}
           draft: true
           prerelease: ${{ steps.channel.outputs.channel == 'prerelease' }}
           generate_release_notes: true
@@ -197,3 +215,37 @@ jobs:
           files: |
             release-dist/*.tgz
             release-dist/SHA256SUMS
+
+      # npm 11.21 is the first CLI that sets a dist-tag through trusted
+      # publishing; pinned so the release does not change with the image's npm.
+      - name: Update npm
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.publish_npm
+        run: npm install -g npm@11.21.0
+
+      # Last, so that a failure here leaves the draft in place for a re-run or a
+      # maintainer to finish. What it stages is the versioned tarball the build
+      # checked, signed, since a run from a v* tag stops at its first step
+      # without the signing secrets. npm lists a staged version only once it is
+      # approved, so staging one again is refused with a 409, which is skipped
+      # like a version npm already has.
+      - name: Stage on npm
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.publish_npm
+        run: |
+          set -euo pipefail
+          package="$(node -p "require('./package/package.json').name")"
+          version="${GITHUB_REF_NAME#v}"
+          if [ -n "$(npm view "${package}@${version}" version 2>/dev/null || true)" ]; then
+            echo "::notice::${package}@${version} is already on npm — skipped."
+            exit 0
+          fi
+          dist_tag="$(scripts/npm-dist-tag.sh "$package" "$version")"
+          if ! out="$(npm stage publish "release-dist/${package}-${version}.tgz" --tag "$dist_tag" 2>&1)"; then
+            echo "$out"
+            if grep -qE "409 Conflict.*previously (published|staged) version \"${version}\"" <<< "$out"; then
+              echo "::notice::${package}@${version} is already staged — skipped."
+              exit 0
+            fi
+            exit 1
+          fi
+          echo "$out"
+          echo "::notice::Staged ${package}@${version} under '${dist_tag}' — approve it on npmjs.com or with npm stage approve."
