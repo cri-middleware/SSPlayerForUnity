@@ -84,6 +84,9 @@ namespace SpriteStudio.Runtime
                 MarkPartTrackersDirty();
 #if UNITY_EDITOR
                 _appliedAsset = _animeAsset;
+                // The pack is loaded above, so LateUpdate finds nothing to reload and would keep drawing the
+                // previous pack's frame; an inspector swap is rebuilt by OnValidate, which a script never calls.
+                if (!Application.isPlaying) _editPreviewDirty = true;
 #endif
             }
         }
@@ -1215,7 +1218,9 @@ namespace SpriteStudio.Runtime
             _editPreviewAnimation = null;
             // The setup replaces whatever animation a Timeline clip set up.
             _timelineCurrentAnim = null;
-            if (!_core.Internal.SetupAnimation(previewAnimation)) return;
+            // Through the core, for its warning: a name the pack lacks otherwise leaves the previous frame on
+            // screen with nothing in the Console, until Play mode.
+            if (!_core.SetAnimation(previewAnimation, this)) return;
             _editPreviewAnimation = previewAnimation;
             // Pin to the start frame and synchronously build just one frame without advancing (ScheduleMeshUpdate is advance=false).
             _core.Internal.SetFrame(_core.Internal.GetAnimationSectionStart());

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **An asset assigned from a script in Edit mode is previewed.** Assigning `AnimeAsset` through the property loaded the asset, but `SpriteStudioPlayer` went on showing the previous asset's frame and `SpriteStudioGraphic` showed nothing, until something else redrew them. The Inspector was not affected.
+- **Edit mode reports an animation the asset does not have.** The preview stayed as it was with nothing in the Console; it now logs the warning Play mode logs.
+
+### Changed
+- **A wrong animation name is answered with the right ones.** The warning now ends with the animations the asset has: `It has 'attack1', 'attack2', …`.
+- **The Console follows a conversion.** Each `.sspj` logs `Converting <path> ...` as it starts, and each binary written logs `Wrote <path> (animations: …)`, the line `ssconverter-cli` prints, with the path as an asset path when it is in the project.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added
