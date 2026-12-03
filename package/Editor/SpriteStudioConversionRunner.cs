@@ -191,9 +191,9 @@ namespace SpriteStudio.Editor
         /// <summary>
         /// The first pending job whose output folder no running job holds, or -1 when every pending job has
         /// to wait. Two conversions writing one folder would have their converter threads racing over the
-        /// same .ssab and the same copied textures, so they take turns instead. Reached whenever two .sspj
-        /// share a file name -- the importer's plan catches that within one batch, but each Reimport of a
-        /// .sspj inside the project enqueues on its own, and those the plan never sees together.
+        /// same .ssab and the same copied textures, so they take turns instead. Reached whenever two jobs
+        /// resolve to one folder -- the importer's plan catches that within one batch, but a drop, a Recent
+        /// click and a Reconvert each enqueue a batch of their own, and those the plan never sees together.
         /// </summary>
         private static int NextStartableIndex()
         {

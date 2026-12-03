@@ -77,11 +77,10 @@ reload or another script changing what the graphic plays. Its inspectors are in
 
 **The editor** (`package/Editor/`): the Importer window (**Window > SpriteStudio > Importer**),
 which collects the `.sspj` under what was dropped and queues their conversion; an
-`AssetPostprocessor` that converts a `.sspj` landing in `Assets/`, makes each texture's shared
-material and sets up the native plugins' import settings; the `ScriptedImporter`s that turn a
-`.ssab` into a `SpriteStudioAnimeAsset` and a `.ssqb` into a `SpriteStudioSequenceAsset`;
-Reconvert from the Project window; dropping a `.ssab` into the Scene or the Hierarchy; and the
-inspectors.
+`AssetPostprocessor` that makes each texture's shared material and sets up the native plugins'
+import settings; the `ScriptedImporter`s that turn a `.ssab` into a `SpriteStudioAnimeAsset` and a
+`.ssqb` into a `SpriteStudioSequenceAsset`; Reconvert from the Project window; dropping a `.ssab`
+into the Scene or the Hierarchy; and the inspectors.
 
 **Around it:** `package/Tests/` holds the EditMode, PlayMode and player tests;
 `examples/UnityTestProject` is the project they run in, with the package linked as

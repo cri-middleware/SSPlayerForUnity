@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A wrong animation name is answered with the right ones.** The warning now ends with the animations the asset has: `It has 'attack1', 'attack2', …`.
 - **The Console follows a conversion.** Each `.sspj` logs `Converting <path> ...` as it starts, and each binary written logs `Wrote <path> (animations: …)`, the line `ssconverter-cli` prints, with the path as an asset path when it is in the project.
 
+### Removed
+- **A `.sspj` placed in `Assets/` is no longer converted on its own.** Keep the SpriteStudio project outside the Unity project and drop it on the SS Importer window. What was already converted from a `.sspj` in `Assets/` keeps its link, so Reconvert and Open SSPJ still work. Textures beside a `.sspj` no longer get the SpriteStudio import settings; those beside a `.ssab` still do. `SpriteStudioImporterWindow.RunConvertDirect` goes with it: `SpriteStudioImporter.ImportPaths` converts the same way.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added
