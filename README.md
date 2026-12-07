@@ -39,6 +39,8 @@ This player supports Unity 6.3 LTS and later, and works in both URP and BRP. The
 
 ### From npm
 
+The package is on npm as [`jp.co.cri-mw.spritestudio.ssplayer-unity`](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity). Register npm once per project as the registry for the `jp.co.cri-mw` scope, then install the package by name.
+
 1. In **Edit > Project Settings > Package Manager**, click the **＋** below the **Scoped Registries** list, enter Name `npmjs` (any name will do), URL `https://registry.npmjs.org` and Scope(s) `jp.co.cri-mw`, and click **Save**.
 
    ![The Package Manager page of Project Settings with a new scoped registry filled in: Name npmjs, URL https://registry.npmjs.org, Scope(s) jp.co.cri-mw. The ＋ below the list and the Save button are outlined.](./docs/en/assets/install-scoped-registry.webp)

@@ -37,6 +37,8 @@
 
 ### npm から
 
+パッケージは npm に [`jp.co.cri-mw.spritestudio.ssplayer-unity`](https://www.npmjs.com/package/jp.co.cri-mw.spritestudio.ssplayer-unity) として公開しています。プロジェクトごとに一度、npm を `jp.co.cri-mw` scope の registry として登録してから、名前でインストールします。
+
 1. **Edit > Project Settings > Package Manager** で、**Scoped Registries** の一覧の下にある **＋** を押し、Name に `npmjs`（任意の名前で構いません）、URL に `https://registry.npmjs.org`、Scope(s) に `jp.co.cri-mw` を入力して **Save** を押します。
 
    ![Project Settings の Package Manager のページで、Scoped Registries に新しい項目（Name は npmjs、URL は https://registry.npmjs.org、Scope(s) は jp.co.cri-mw）を入力したところ。一覧の下の ＋ と Save ボタンを枠で囲んでいる。](./docs/ja/assets/install-scoped-registry.webp)
