@@ -47,19 +47,89 @@ Unity エディタを起動せずにコマンドラインから変換したい�
     **Windows:**
 
     ```powershell
-    .\ssconverter-cli.exe path\to\your.sspj
+    .\ssconverter-cli.exe path\to\Ringo.sspj -o my_game\Assets\ssab_generated\Ringo
     ```
 
     **macOS / Linux:**
 
     ```bash
-    ./ssconverter-cli path/to/your.sspj
+    ./ssconverter-cli path/to/Ringo.sspj -o my_game/Assets/ssab_generated/Ringo
     ```
 
-    実行すると、元の `.sspj` と同じディレクトリに `<sspj名>/` というフォルダが作成され、その配下に `.ssab`（および `.ssqb`）と画像ファイルが出力されます。
+    `-o` を付けると、`.ssab`（および `.ssqb`）と画像ファイルが、指定したフォルダに出力されます。指定するのは、SS Importer ウィンドウが書くフォルダ、つまり **Output Folder**（変えていなければ `Assets/ssab_generated`）の中の、`.sspj` と同じ名前のフォルダです。`-o` を付けないと、元の `.sspj` と同じディレクトリに `<sspj名>/` というフォルダが作成され、その配下に出力されます。
 
     `-e` / `--embedded` は付けずに実行してください。本プレイヤーが読むのは既定の出力で、画像が `.ssab` の隣に別ファイルで並びます。
 
-3. 出力された **`<sspj名>/` フォルダごと**、Unity プロジェクトの `Assets/` 配下へ配置します。すると `SpriteStudioAnimeAsset` として自動的にインポートされ、上記のテクスチャやマテリアルの自動設定も同様に行われます。
+3. `-o` を付けなかったときは、出力された **`<sspj名>/` フォルダごと**、Unity プロジェクトの `Assets/` 配下へ配置します。どちらの場合も、`SpriteStudioAnimeAsset` として自動的にインポートされ、上記のテクスチャやマテリアルの自動設定も同様に行われます。
 
-詳細なオプションや仕様は、SDK リポジトリの [`ssconverter-cli` の README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md) を参照してください。
+指定したパスが存在しないとき、`.sspj` が見つからないとき、プロジェクトの変換に失敗したときは、0 以外の終了ステータスで終わり、該当するものをそれぞれ標準エラーに出します。書き出したバイナリごとに `Wrote <path> (animations: …)` の行を出すので、再生できるアニメーションの名前が分かります。詳細なオプションや仕様は、SDK リポジトリの [`ssconverter-cli` の README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md) を参照してください。
+
+### フォルダを `.sspj` に結ぶ
+
+コマンドラインで書いたフォルダは、そのまま再生・ビルドできます。まだ無いのは、インポーターが `ProjectSettings/SpriteStudioSourceMap.json` に残す `.sspj` の記録です。**Open SSPJ** と **Reconvert** はこの記録を読むので、そのフォルダのインスペクターには、代わりに **Relink SSPJ...** が出ます。
+
+**Relink SSPJ...**（またはプロジェクトブラウザの右クリックメニューの **SpriteStudio > Reconvert**）を 1 回押し、`.sspj` を選んでください。そのフォルダの `.ssab` がすべてその `.sspj` に結ばれ、同じフォルダへ変換し直されます。以後は **Open SSPJ** と **Reconvert** が尋ねずに動き、コマンドラインからも同じフォルダへ書き続けられます。
+
+## CI/CD 向け: バッチモードでインポーターを使って変換する
+
+エディタを開かずにインポーター自身で変換するには、その公開 API を呼ぶエディタスクリプトをプロジェクトに足し、Unity をバッチモードで動かします。SS Importer ウィンドウへのドロップと同じように **Output Folder** へ変換し、テクスチャとマテリアルを設定し、`.sspj` も記録するので、結び直す手順は要りません。
+
+1. スクリプトを `Editor` フォルダの下に置きます:
+
+    ```csharp
+    // Assets/Editor/SpriteStudioBatchImport.cs
+    using System;
+    using SpriteStudio.Editor;
+    using UnityEditor;
+    using UnityEngine;
+
+    public static class SpriteStudioBatchImport
+    {
+        public static void Run()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-sspj");
+            if (at < 0 || at + 1 >= args.Length)
+            {
+                Debug.LogError("Pass the project as -sspj <absolute path to .sspj>.");
+                EditorApplication.Exit(1);
+                return;
+            }
+
+            int finished = 0;
+            int failed = 0;
+            SpriteStudioConversionRunner.JobFinished += (sspj, converted) =>
+            {
+                finished++;
+                if (!converted) failed++;
+            };
+            SpriteStudioImporter.ImportPaths(new[] { args[at + 1] }, interactive: false);
+
+            EditorApplication.update += WaitForTheConversion;
+
+            void WaitForTheConversion()
+            {
+                if (SpriteStudioConversionRunner.IsProcessing) return;
+                EditorApplication.update -= WaitForTheConversion;
+                // Quit on a delayCall: the package makes the materials for what it imported on an earlier one.
+                EditorApplication.delayCall += () => EditorApplication.Exit(finished > 0 && failed == 0 ? 0 : 1);
+            }
+        }
+    }
+    ```
+
+2. そのプロジェクトを開いているエディタを閉じてから、メソッドと `.sspj` の絶対パスを渡して Unity を起動します。`-quit` は付けません。変換が終わると、スクリプトが終了させます。
+
+    **macOS:**
+
+    ```bash
+    /Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/MacOS/Unity -batchmode -projectPath my_game -executeMethod SpriteStudioBatchImport.Run -sspj /work/Ringo/Ringo.sspj -logFile unity.log
+    ```
+
+    **Windows:**
+
+    ```powershell
+    & "C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe" -batchmode -projectPath my_game -executeMethod SpriteStudioBatchImport.Run -sspj C:\work\Ringo\Ringo.sspj -logFile unity.log
+    ```
+
+終了ステータスは、変換できたときに `0`、できなかったときに `1` です。ログファイルには、インポーターの `[SSPlayer]` の行が残ります。`Wrote <path> (animations: …)` の行と、失敗したときの変換器のメッセージです。**Output Folder** でなく好きなフォルダへ書くには、`ImportPaths` の代わりに `SpriteStudioImporter.ReconvertInto(sspjPath, outputFolder)` を呼びます。
