@@ -2,7 +2,7 @@
 
 [← ドキュメント目次へ戻る](../index.md)
 
-本ページでは、SpriteStudio Player for Unity をプロジェクトへ導入する方法を説明します。リリースのパッケージを npm または tarball から導入します。
+本ページでは、SpriteStudio Player for Unity をプロジェクトへ導入する方法を説明します。リリースのパッケージを npm・OpenUPM・tarball のいずれかから導入します。
 
 ## 対応環境
 
@@ -38,7 +38,7 @@
 
 ## リリースのパッケージからのインストール
 
-最も簡単で確実な方法です。各リリースが公開するコンパイル済みのパッケージを使います。npm と GitHub Releases の tarball の 2 か所にあり、中身は同じです。npm なら Package Manager が名前で取得でき、tarball なら設定が要りません。
+最も簡単で確実な方法です。各リリースが公開するコンパイル済みのパッケージを使います。npm・OpenUPM・GitHub Releases の tarball の 3 か所にあり、中身は同じです。npm か OpenUPM なら Package Manager が名前で取得でき、tarball なら設定が要りません。
 
 ### npm から
 
@@ -73,6 +73,10 @@
 }
 ```
 
+### OpenUPM から
+
+同じパッケージを [OpenUPM](https://openupm.com/packages/jp.co.cri-mw.spritestudio.ssplayer-unity/) でも公開しています。手順は OpenUPM のパッケージのページにあります。
+
 ### tarball から
 
 1. パッケージの tarball をダウンロードします。下記の恒久リンクは常に最新リリースを指します。
@@ -90,7 +94,7 @@
 >
 > バージョン付き tarball と安定エイリアスの両方が記載されているため、ダウンロードした側が `OK`、もう一方は `No such file or directory` と表示されます。
 
-> **注意:** Package Manager の *Install package from git URL...* ではこのパッケージを導入できません。ネイティブプラグインのバイナリはリリースのパッケージにのみ同梱されるため、npm から、または *Install package from tarball...* で追加してください。
+> **注意:** Package Manager の *Install package from git URL...* ではこのパッケージを導入できません。ネイティブプラグインのバイナリはリリースのパッケージにのみ同梱されるため、npm か OpenUPM から、または *Install package from tarball...* で追加してください。
 
 ---
 

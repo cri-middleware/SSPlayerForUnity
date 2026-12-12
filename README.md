@@ -35,7 +35,7 @@ Everything after that (scripting, events, per-part overrides, Timeline) is the s
 [documentation](./docs/en/index.md).
 **Working on the Player, or the Rust runtime under it?** [CONTRIBUTING.md](./CONTRIBUTING.md), the [Build Guide](./docs/en/development/build.md) — which also covers using a changed package in a project and checking it in Unity — and [How the Player Is Put Together](./docs/en/development/architecture.md) for the layers and the reasons that span files.
 
-This player supports Unity 6.3 LTS and later, and works in both URP and BRP. The same package is published in two places: **install it from either one**, npm or a tarball. The [Installation Guide](./docs/en/setup/install.md) has both in full.
+This player supports Unity 6.3 LTS and later, and works in both URP and BRP. The same package is published in three places: **install it from any one of them**, npm, OpenUPM or a tarball. The [Installation Guide](./docs/en/setup/install.md) has the npm and tarball steps in full.
 
 ### From npm
 
@@ -46,6 +46,10 @@ The package is on npm as [`jp.co.cri-mw.spritestudio.ssplayer-unity`](https://ww
    ![The Package Manager page of Project Settings with a new scoped registry filled in: Name npmjs, URL https://registry.npmjs.org, Scope(s) jp.co.cri-mw. The ＋ below the list and the Save button are outlined.](./docs/en/assets/install-scoped-registry.webp)
 
 2. In **Window > Package Manager**, choose **＋ > Install package by name...**, enter `jp.co.cri-mw.spritestudio.ssplayer-unity` and click **Install**. With the version left empty, it installs the latest.
+
+### From OpenUPM
+
+The package is also on [OpenUPM](https://openupm.com/packages/jp.co.cri-mw.spritestudio.ssplayer-unity/). Its page there has the steps.
 
 ### From a tarball
 
