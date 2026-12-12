@@ -33,7 +33,7 @@
 **ゲームで使う場合**はこのまま下へ。パッケージを入れる → `.sspj` を SS Importer に D&D → コンポーネントを置く。その先（スクリプト制御、イベント、パーツ単位の上書き、Timeline）も同じ道の続きで、[ドキュメント](./docs/ja/index.md)にあります。
 **Player 自体や、その下の Rust ランタイムを変更する場合**は [CONTRIBUTING.md](./CONTRIBUTING.md) と[ビルドガイド](./docs/ja/development/build.md)へ。変更したパッケージをプロジェクトで使う方法と Unity での確かめ方もビルドガイドに、層とファイルをまたぐ設計の理由は[プレイヤーの構成](./docs/ja/development/architecture.md)にあります。
 
-本プレイヤーは Unity 6.3 LTS 以降に対応しており、URP と BRP のいずれでも動作します。同じパッケージを 2 か所で公開しているので、**npm か tarball のどちらか一方**から入れてください。両方の詳しい手順は[インストールガイド](./docs/ja/setup/install.md)にあります。
+本プレイヤーは Unity 6.3 LTS 以降に対応しており、URP と BRP のいずれでも動作します。同じパッケージを 3 か所で公開しているので、**npm・OpenUPM・tarball のいずれか 1 つ**から入れてください。npm と tarball の詳しい手順は[インストールガイド](./docs/ja/setup/install.md)にあります。
 
 ### npm から
 
@@ -44,6 +44,10 @@
    ![Project Settings の Package Manager のページで、Scoped Registries に新しい項目（Name は npmjs、URL は https://registry.npmjs.org、Scope(s) は jp.co.cri-mw）を入力したところ。一覧の下の ＋ と Save ボタンを枠で囲んでいる。](./docs/ja/assets/install-scoped-registry.webp)
 
 2. **Window > Package Manager** の **＋ > Install package by name...** を選び、`jp.co.cri-mw.spritestudio.ssplayer-unity` を入力して **Install** を押します。バージョンを空にすると最新のバージョンが入ります。
+
+### OpenUPM から
+
+同じパッケージを [OpenUPM](https://openupm.com/packages/jp.co.cri-mw.spritestudio.ssplayer-unity/) でも公開しています。手順は OpenUPM のパッケージのページにあります。
 
 ### tarball から
 

@@ -16,7 +16,7 @@ Plays animations made with [SpriteStudio](https://www.webtech.co.jp/eng/spritest
 
 2. In **Window > Package Manager**, choose **＋ > Install package by name...**, enter `jp.co.cri-mw.spritestudio.ssplayer-unity` and click **Install**. With the version left empty, it installs the latest.
 
-The [Installation Guide](https://cri-middleware.github.io/SSPlayerForUnity/setup/install/) has the steps in full, and the tarball from GitHub Releases as the other route. *(Package Manager's "Install package from git URL..." does not work for this package, since the native binaries ship only in the released package.)*
+The [Installation Guide](https://cri-middleware.github.io/SSPlayerForUnity/setup/install/) has the steps in full, and the other routes: OpenUPM and the tarball from GitHub Releases. *(Package Manager's "Install package from git URL..." does not work for this package, since the native binaries ship only in the released package.)*
 
 ## First frame
 
