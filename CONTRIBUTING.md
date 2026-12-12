@@ -41,7 +41,8 @@ If you find a bug, please open a GitHub Issue and include:
 ### Pull Requests
 1. Fork the repository and create your branch from `develop`.
 2. Keep the tests in `package/Tests/` green, and add coverage when you change core logic or the geometry builder.
-3. Submit a Pull Request with a clear description of the changes. Use [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat(runtime): …`).
+3. Note what users will notice — a fix, a new feature, a change in behaviour, a dependency the release ships — under `## [Unreleased]` in `CHANGELOG.md`, adding the heading if there is none. A release gives that section its version and date.
+4. Submit a Pull Request with a clear description of the changes. Use [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat(runtime): …`).
 
 ## Development Environment
 
@@ -139,7 +140,8 @@ SSPlayerForUnity への貢献にご関心をお寄せいただきありがとう
 ### プルリクエスト
 1. リポジトリを fork し、`develop` からブランチを作成してください。
 2. `package/Tests/` のテストをグリーンに保ち、コアロジックやジオメトリビルダーを変更した場合はテストを追加してください。
-3. 変更内容を明確に記載した PR を作成してください。コミットは [Conventional Commits](https://www.conventionalcommits.org/)（例: `feat(runtime): …`）に従ってください。
+3. 利用者に見える変更（修正・機能の追加・挙動の変更・リリースに含まれる依存の更新）は、`CHANGELOG.md` の `## [Unreleased]` に書いてください。見出しが無ければ足してください。リリースのときに、その節に版と日付が付きます。
+4. 変更内容を明確に記載した PR を作成してください。コミットは [Conventional Commits](https://www.conventionalcommits.org/)（例: `feat(runtime): …`）に従ってください。
 
 ## 開発環境
 
