@@ -34,6 +34,10 @@ This documentation is organized by purpose, as follows.
 
 ## Key Features
 
+![Spra, a girl in pastel pink armor with a rainbow visor, leaps holding a long crystal-tipped spear; sparkles drift around her feet over a blue gradient, and her shadow falls below.](./assets/spra-example.webp)
+
+*Spra from the [SpriteStudio sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#spra), drawn in Unity by `SpriteStudioPlayer` with **Sub-Frame Interpolation** on. The character and its particle effects are one animation. © Web Technology Corp.*
+
 - **Bring your characters to life.** Breathing and blinking, swaying hair and clothes, flashy slash and magic effects — the motion is built visually in a dedicated editor (SpriteStudio) with bone rigs, mesh deformation and particles. Artists work in their own tool, and Unity just plays the result. Animations crossfade and layer on tracks at runtime, so a walk eases into a run instead of snapping ([Motion Blending](./workflow/motion_blending.md)).
 - **Not just characters — effects, UI and whole scenes.** Particle effects sit on the same timeline as the character, so there is no separate effect system to set up. Combine characters, backgrounds, effects and UI into a cutscene or a full-screen sequence, and play it in Unity as a single animation.
 - **In your scene or on your UI.** `SpriteStudioPlayer` draws in the world and `SpriteStudioGraphic` on a uGUI Canvas, where it fits its `RectTransform` and follows **Mask** / **Rect Mask 2D**, and can be a button or a toggle that plays a section for each state ([Buttons & UI States](./workflow/ui_buttons.md)). Both are controlled from C# — with per-part overrides, cellmap texture swaps, and callbacks from the artist's user-data, signal and audio keys ([Script Control and Events](./workflow/usage_scripting.md)) — and `SpriteStudioPlayer` can also make a `Transform` follow a part and be sequenced on Timeline.
