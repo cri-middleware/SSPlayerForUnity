@@ -115,6 +115,17 @@ function Restore-Tracked {
     if ($restored.Count -gt 0) { Write-Host "Restored the tracked files this run changed: $($restored -join ' ')" }
 }
 
+# Run Unity and return its exit code. Not Start-Process -Wait: that waits for every descendant too, and the
+# C# compiler server Unity starts (VBCSCompiler) outlives it by minutes, so each suite that compiled would
+# sit idle until the server timed out.
+function Invoke-Unity([string[]]$UnityArgs) {
+    $process = Start-Process -FilePath $UnityPath -ArgumentList $UnityArgs -PassThru -NoNewWindow
+    # Without -Wait, ExitCode reads as null unless the handle was opened while the process was alive.
+    $null = $process.Handle
+    $process | Wait-Process
+    return $process.ExitCode
+}
+
 try {
     Write-Host "Running Unity Tests (batchmode) for project: $ProjectPath"
     Write-Host "Unity Version: $UnityVersion"
@@ -164,7 +175,7 @@ try {
         Write-Host "Generating test fixtures from the SpriteStudio-SDK sources..."
         # The generators are themselves tests, and they fail while the fixture they build is still missing.
         # Ignore this pass's exit code: the real suites below are what report pass/fail.
-        Start-Process -FilePath $UnityPath -ArgumentList "-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", "playmode", "-testResults", "fixtures-$ResultsFile", "-logFile", "fixtures-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests", "-testFilter", $FixtureTests -Wait -PassThru -NoNewWindow | Out-Null
+        Invoke-Unity @("-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", "playmode", "-testResults", "fixtures-$ResultsFile", "-logFile", "fixtures-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests", "-testFilter", $FixtureTests) | Out-Null
 
         $StillMissing = @($FixtureFiles | Where-Object { -not (Test-Path $_) })
         if ($StillMissing.Count -gt 0) {
@@ -178,12 +189,12 @@ try {
 
     Write-Host "Running EditMode Tests..."
     Clear-Results "editmode"
-    $processEdit = Start-Process -FilePath $UnityPath -ArgumentList "-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", "editmode", "-testResults", "editmode-$ResultsFile", "-logFile", "editmode-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests;SpriteStudio.Runtime.EditModeTests;SpriteStudio.Editor.Tests" -Wait -PassThru -NoNewWindow
+    $exitEdit = Invoke-Unity @("-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", "editmode", "-testResults", "editmode-$ResultsFile", "-logFile", "editmode-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests;SpriteStudio.Runtime.EditModeTests;SpriteStudio.Editor.Tests")
     $ranEdit = Show-Summary "editmode"
 
-    if ($processEdit.ExitCode -ne 0) {
-        Write-Error "EditMode Tests failed with exit code $($processEdit.ExitCode)! See editmode-$LogFile for details."
-        exit $processEdit.ExitCode
+    if ($exitEdit -ne 0) {
+        Write-Error "EditMode Tests failed with exit code $exitEdit! See editmode-$LogFile for details."
+        exit $exitEdit
     }
     # Unity can also exit 0 having run nothing -- a startup dialog it cancels in batchmode ends the process
     # before the first test -- so a suite with no result file is a failure too.
@@ -194,12 +205,12 @@ try {
 
     Write-Host "Running PlayMode Tests..."
     Clear-Results "playmode"
-    $processPlay = Start-Process -FilePath $UnityPath -ArgumentList "-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", "playmode", "-testResults", "playmode-$ResultsFile", "-logFile", "playmode-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests;SpriteStudio.Runtime.EditModeTests;SpriteStudio.Editor.Tests" -Wait -PassThru -NoNewWindow
+    $exitPlay = Invoke-Unity @("-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", "playmode", "-testResults", "playmode-$ResultsFile", "-logFile", "playmode-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests;SpriteStudio.Runtime.EditModeTests;SpriteStudio.Editor.Tests")
     $ranPlay = Show-Summary "playmode"
 
-    if ($processPlay.ExitCode -ne 0) {
-        Write-Error "PlayMode Tests failed with exit code $($processPlay.ExitCode)! See playmode-$LogFile for details."
-        exit $processPlay.ExitCode
+    if ($exitPlay -ne 0) {
+        Write-Error "PlayMode Tests failed with exit code $exitPlay! See playmode-$LogFile for details."
+        exit $exitPlay
     }
     if (-not $ranPlay) {
         Write-Error "PlayMode Tests did not run! See playmode-$LogFile for details."
@@ -216,12 +227,12 @@ try {
     Clear-Results "player"
     # A build target as -testPlatform is what builds and launches a player. "-testPlatform playmode
     # -buildTarget X" only makes X the Editor's active platform and runs PlayMode in the Editor again.
-    $processPlayer = Start-Process -FilePath $UnityPath -ArgumentList "-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", $BuildTarget, "-testResults", "player-$ResultsFile", "-logFile", "player-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests;SpriteStudio.Runtime.EditModeTests;SpriteStudio.Editor.Tests" -Wait -PassThru -NoNewWindow
+    $exitPlayer = Invoke-Unity @("-batchmode", "-runTests", "-projectPath", $ProjectPath, "-testPlatform", $BuildTarget, "-testResults", "player-$ResultsFile", "-logFile", "player-$LogFile", "-assemblyNames", "SpriteStudio.Runtime.Tests;SpriteStudio.Runtime.EditModeTests;SpriteStudio.Editor.Tests")
     $ranPlayer = Show-Summary "player"
 
-    if ($processPlayer.ExitCode -ne 0) {
-        Write-Error "Standalone Player Tests failed with exit code $($processPlayer.ExitCode)! See player-$LogFile for details."
-        exit $processPlayer.ExitCode
+    if ($exitPlayer -ne 0) {
+        Write-Error "Standalone Player Tests failed with exit code $exitPlayer! See player-$LogFile for details."
+        exit $exitPlayer
     }
     if (-not $ranPlayer) {
         Write-Error "Standalone Player Tests did not run! See player-$LogFile for details."
