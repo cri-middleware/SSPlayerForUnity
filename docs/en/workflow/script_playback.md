@@ -155,6 +155,8 @@ else if (_player.IsPlaying) _player.Pause();
 else _player.Play();   // stopped — Play() starts over from the section start
 ```
 
+Instance and Effect parts set to play independently move only while the animation plays. `Pause()`, `Stop()` and the end of the last loop hold them where they are; `Resume()` carries them on, and `Play()` starts them over.
+
 ### Example: Seek and Section Playback
 
 ```csharp

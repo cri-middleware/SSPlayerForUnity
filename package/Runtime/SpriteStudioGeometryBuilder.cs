@@ -336,13 +336,15 @@ internal NativeArray<InstanceMeshPointer> _instanceMeshes;
             // causes every part to disappear. Clamp so it always stays within the defined frame range.
             drawFrame = UnityEngine.Mathf.Clamp(drawFrame, _player.GetAnimationSectionStart(), _player.GetAnimationSectionEnd());
 
-            // With subFrame disabled and no effect/instance parts, if the integer frame matches the previous
-            // build the SoA output is exactly identical, so skip the FFI, aggregation and Job and reuse the
-            // previous frame's geometry as-is. Effects (particles advance every frame) and instances (child
-            // animations advance independently) are excluded, and so is an update that moved the track
-            // stack, whose overlays and fades move the pose while track 0's frame stands still.
+            // With subFrame disabled, if the integer frame matches the previous build the SoA output is
+            // exactly identical, so skip the FFI, aggregation and Job and reuse the previous frame's geometry
+            // as-is. Excluded are effects and instances, which advance on their own while the animation plays,
+            // and an update that moved the track stack, whose overlays and fades move the pose while track 0's
+            // frame stands still. A frame that does not advance (an instance child's, a Timeline's) cannot tell
+            // here whether its slots are to move, so with any it is always built.
+            bool slotsMayMove = (_player._hasEffectParts || _player._hasInstanceParts) && (!advance || _player.SlotsRun);
             _frameSkipped = false;
-            if (!_player.SubFrameEnabled && !_player._hasEffectParts && !_player._hasInstanceParts
+            if (!_player.SubFrameEnabled && !slotsMayMove
                 && !_player.StackMoved
                 && _vertexCount > 0 && drawFrame == _lastBuiltDrawFrameNo)
             {

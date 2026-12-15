@@ -347,6 +347,18 @@ internal struct MaskPartData
         private bool _stackMoved;
         internal bool StackMoved => _stackMoved;
 
+        // Whether the last frame found this animation playing, read before its update so that the tick it ends
+        // on counts. A slot moves an independent child by whatever time it is handed, so holding the child with
+        // its parent is done here, with a delta of 0. Only the top-level player is ever asked: a child that
+        // ends first must not hold its own children. is_playing is track 0's, so an overlay that runs on after
+        // it does not keep them moving.
+        private bool _slotsRun;
+        internal bool SlotsRun => _slotsRun;
+
+        /// <summary>The time to step this player's effect and instance slots with, on a frame of
+        /// <paramref name="deltaTime"/> seconds: 0 unless the animation was playing.</summary>
+        internal float SlotDelta(float deltaTime) => _slotsRun ? deltaTime : 0f;
+
         // Whether the last frame advanced the runtime. A Timeline-driven player is prepared without an
         // update, and the runtime only clears a track's "just looped" at the top of an update, so a
         // loop from the last update that ran would otherwise read as this frame's.
@@ -784,6 +796,9 @@ internal struct MaskPartData
                 // Re-arm the OnAnimationFinished edge so replaying a finished animation reports its
                 // next completion.
                 _prevFinished = false;
+                // The slots start over even when the frame number stays, and a pause before the next tick
+                // would otherwise leave the children's old poses drawn.
+                _geometryBuilder?.InvalidateFrameCache();
                 if (startFrame < 0.0f) NativeMethods.ss_runtime_play(_handle.ptr);
                 else NativeMethods.ss_runtime_play_with_start_frame(_handle.ptr, startFrame);
             }
@@ -1148,6 +1163,9 @@ internal struct MaskPartData
             get => _subFrameEnabled;
             set
             {
+                // A child standing between two frames is drawn elsewhere at once, though this player's own frame
+                // may stay the same.
+                if (_subFrameEnabled != value) _geometryBuilder?.InvalidateFrameCache();
                 _subFrameEnabled = value;
                 if (_instanceChildren == null) return;
                 for (int i = 0; i < _instanceChildren.Length; i++)
@@ -1826,7 +1844,8 @@ internal struct MaskPartData
 
         /// <summary>
         /// Advance the runtime by <paramref name="deltaTime"/> seconds, recording whether the track stack
-        /// moved the pose in this update (<see cref="StackMoved"/>). The one place either path calls
+        /// moved the pose in this update (<see cref="StackMoved"/>) and whether the slots run in it
+        /// (<see cref="SlotDelta"/>). The one place either path calls
         /// ss_runtime_update from.
         /// </summary>
         internal void UpdateRuntime(float deltaTime)
@@ -1838,6 +1857,8 @@ internal struct MaskPartData
                 _stackMoved = NativeMethods.ss_runtime_is_stack_in_motion(_handle.ptr)
                     && NativeMethods.ss_runtime_is_clock_playing(_handle.ptr)
                     && !NativeMethods.ss_runtime_is_clock_pausing(_handle.ptr);
+                _slotsRun = NativeMethods.ss_runtime_is_playing(_handle.ptr)
+                    && !NativeMethods.ss_runtime_is_pausing(_handle.ptr);
                 // ss_runtime_update takes delta in "milliseconds" (update_interval = 1000/fps).
                 // Unity's Time.deltaTime is in seconds, so multiply by 1000.
                 NativeMethods.ss_runtime_update(_handle.ptr, deltaTime * 1000.0f);
@@ -2108,8 +2129,9 @@ internal struct MaskPartData
             // ScheduleMeshUpdate goes to the builder directly and does not touch it: it builds without
             // advancing, after a Tick or for an instance child, and is not a frame of its own.
             _tickRan = advance;
-            // A frame prepared without an update moves no stack (the update path sets it afresh).
-            if (!advance) _stackMoved = false;
+            // A frame prepared without an update moves no stack and runs no slot (the update path sets both
+            // afresh).
+            if (!advance) _stackMoved = _slotsRun = false;
             _geometryBuilder.PrepareFrameData(deltaTime, advance, out handle, out drawFrame);
         }
         public void ScheduleMeshUpdate(float deltaTime) => _geometryBuilder.ScheduleMeshUpdate(deltaTime);

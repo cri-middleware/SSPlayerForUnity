@@ -26,7 +26,8 @@ namespace SpriteStudio.Runtime
         /// worker that fetches its frame data, and ConsumeFrame draws those steps.</summary>
         SpriteStudioInternalPlayer InternalPlayer { get; }
 
-        /// <summary>The delta ConsumeFrame hands the player for its effects and instances.</summary>
+        /// <summary>The delta ConsumeFrame hands the player for its effects and instances: 0 unless the animation
+        /// is playing. Valid after PrepareFrame, which settles that.</summary>
         float ConsumeDeltaTime(float deltaTime);
 
         /// <summary>The player's current native handle, or Zero if it has since been disposed. Re-checked
