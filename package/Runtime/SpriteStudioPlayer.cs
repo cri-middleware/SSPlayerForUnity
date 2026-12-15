@@ -1316,8 +1316,8 @@ namespace SpriteStudio.Runtime
 
         float ISpriteStudioRenderable.ConsumeDeltaTime(float deltaTime) => ConsumeDeltaTime(deltaTime);
 
-        // Under Timeline control, do not advance effects/instances by wall-clock dt (dt=0 to keep deterministic seeking)
-        private float ConsumeDeltaTime(float deltaTime) => _timelineControlled ? 0f : deltaTime;
+        // 0 unless the animation is playing, and under Timeline control, where a seek must draw the same frame every time
+        private float ConsumeDeltaTime(float deltaTime) => _timelineControlled ? 0f : _core.Internal?.SlotDelta(deltaTime) ?? 0f;
 
         void ISpriteStudioRenderable.ApplyAndRender() => ApplyAndRender();
 
