@@ -251,6 +251,25 @@ namespace SpriteStudio.Runtime.Tests
         }
 
         [Test]
+        public void AStartHeldByAPause_SoundsItsKey_OnlyAfterTheResume()
+        {
+            if (!Application.isPlaying) Assert.Ignore("The built-in playback runs in Play mode only.");
+            var player = MakePlayingSoundPlayer(out int keyFrame);
+            try
+            {
+                player.Play(keyFrame);
+                player.Pause();
+                player.PrepareFrame(1f / 60f, out _, out _);
+                Assert.IsNull(player.GetComponent<AudioSource>(), "Paused on its start frame, it waits without a sound");
+
+                player.Resume();
+                player.PrepareFrame(1f / 60f, out _, out _);
+                Assert.IsNotNull(player.GetComponent<AudioSource>(), "The start frame's key sounds once playback moves");
+            }
+            finally { Object.DestroyImmediate(player.gameObject); }
+        }
+
+        [Test]
         public void PlayingOntoAKey_SoundsIt_UntilStopAllSounds()
         {
             // The control for the test above: the same key, reached by playing rather than by a seek. The
