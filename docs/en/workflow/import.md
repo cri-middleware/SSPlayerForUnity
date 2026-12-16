@@ -41,7 +41,7 @@ When you modify an animation on the SpriteStudio side, there are several ways to
 
 If you want to convert from the command line without launching the Unity editor (e.g., integration into CI/CD or build pipelines, or batch conversion of large numbers of assets), you can use the standalone command-line converter bundled with the SpriteStudio-SDK. It is the same engine, `libssconverter`, that the editor's built-in importer uses behind the scenes.
 
-1. Get the CLI converter for your platform (Windows / macOS / Linux) from [SpriteStudio-SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases).
+1. Download the CLI converter for your platform (Windows / macOS / Linux) from the [table in the `ssconverter-cli` README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended).
 2. Open a terminal (or command prompt) and run it, passing the path to the `.sspj` file as an argument.
 
     **Windows:**
