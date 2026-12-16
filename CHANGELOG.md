@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Independently played Instance and Effect parts move only while the animation plays.** They kept running under `Pause()` and `Stop()`, and after the last loop had ended. Now they hold where they are; `Resume()` carries them on and `Play()` starts them over. A paused, stopped or finished character with Instance or Effect parts is no longer rebuilt every frame, unless **Sub Frame** is on.
+- **The start frame's events wait until playback moves.** `Pause()` right after `Play()` still fired the start frame's user data, signals and audio, and so did `Stop()`. Now `Resume()` brings them once, on the first update after it, and after `Stop()` only the next `Play()` brings its own, so a character can wait on its first frame, or on the one given to `Play(startFrame)`, without a sound or an event. A game that relied on them arriving while paused receives them on `Resume()`. Seeks and `OnAnimationStarted` are as before.
 - **The FlatBuffers C# runtime in `package/Runtime/FlatBuffers/` is 26.12.11, up from 25.12.19.** How a `.ssab` is read and drawn does not change.
 
 ## [7.0.0-beta.2] - 2026-12-03

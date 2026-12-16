@@ -35,6 +35,12 @@ You can receive six types of events as the animation progresses. Both `C# events
 
 > These correspond to the keys (UserData / Signal / Audio) set on the animation in SpriteStudio.
 
+### The Start Frame's Events Wait until Playback Moves
+
+`Pause()` right after `Play()` shows the start frame and waits on it. That frame's user data, signals and audio do not come meanwhile: they come once, on the first update after `Resume()`. After a `Stop()` right after `Play()` they do not come at all, and the next `Play()` brings its own start frame's. `OnAnimationStarted` does not wait: it fires at the `Play()` call.
+
+To wait on a frame of your choice, use `Play(startFrame)`. A seek through `FrameNo` is no substitute: the next update brings the events of the frame it lands on, paused and stopped included.
+
 ### Registering Events from C#
 
 ```csharp
@@ -118,7 +124,7 @@ struct SpriteStudioAudio
 >
 > A sound that has started **outlives the playback that triggered it**. `Pause()`, `Resume()`, `Stop()`, a `SetAnimation()` switch and the end of the animation all leave it running, and a key crossed again while its sound still plays starts another voice rather than cutting the first. Only disabling or destroying the component, setting `AnimeAsset` to `null`, or `StopAllSounds()` stops one. SpriteStudio has no infinite loop — `loop_num` is a play count — so every sound ends on its own. If one outlasts its animation, that is the animation data's business, not the component's.
 >
-> Sounds play for the keys the playhead crosses. A seek — setting `FrameNo` or `SetTrackFrame(0, …)`, playing or not — does not sound the keys on the frame it lands on, though their `OnAudio` events still fire; the start frame's keys do sound after `Play()`.
+> Sounds play for the keys the playhead crosses. A seek — setting `FrameNo` or `SetTrackFrame(0, …)`, playing or not — does not sound the keys on the frame it lands on, though their `OnAudio` events still fire; the start frame's keys do sound after `Play()`, [once playback moves](#the-start-frames-events-wait-until-playback-moves).
 
 ### Implementation Example: Continuous Animation Playback
 

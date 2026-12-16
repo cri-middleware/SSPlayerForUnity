@@ -547,6 +547,25 @@ namespace SpriteStudio.Runtime.Tests
             return player;
         }
 
+        // The same on a graphic.
+        private SpriteStudioGraphic MakeEventsGraphic(List<SpriteStudioUserData> received)
+        {
+            Assert.IsNotNull(_userData, "UserData.ssab is required.");
+            var asset = ScriptableObject.CreateInstance<SpriteStudioAnimeAsset>();
+            asset.SsabData = _userData;
+            _assets.Add(asset);
+            var go = new GameObject("TrackTestEventsGraphic");
+            _objects.Add(go);
+            go.AddComponent<Canvas>();
+            go.AddComponent<CanvasRenderer>();
+            var graphic = go.AddComponent<SpriteStudioGraphic>();
+            graphic.AnimeAsset = asset;
+            Assert.IsTrue(graphic.SetAnimation("anime_1"), "UserData has anime_1");
+            graphic.LoopCount = 1;
+            graphic.OnUserData += received.Add;
+            return graphic;
+        }
+
         private static float Step(SpriteStudioPlayer player) => 1f / Mathf.Max(1, player.InternalPlayer.GetFrameRate());
 
         private static void RunToTheEnd(SpriteStudioPlayer player)
@@ -669,19 +688,8 @@ namespace SpriteStudio.Runtime.Tests
         [Test]
         public void Graphic_HoldFrame_FiresNothingForTheFrameItHolds()
         {
-            Assert.IsNotNull(_userData, "UserData.ssab is required.");
-            var asset = ScriptableObject.CreateInstance<SpriteStudioAnimeAsset>();
-            asset.SsabData = _userData;
-            _assets.Add(asset);
-            var go = new GameObject("TrackTestHold");
-            _objects.Add(go);
-            go.AddComponent<Canvas>();
-            go.AddComponent<CanvasRenderer>();
-            var graphic = go.AddComponent<SpriteStudioGraphic>();
-            graphic.AnimeAsset = asset;
-            Assert.IsTrue(graphic.SetAnimation("anime_1"));
             var received = new List<SpriteStudioUserData>();
-            graphic.OnUserData += received.Add;
+            var graphic = MakeEventsGraphic(received);
 
             graphic.HoldFrame(OnTheKey);
             graphic.PrepareFrame(Dt, out _, out _);
@@ -692,6 +700,68 @@ namespace SpriteStudio.Runtime.Tests
             graphic.FrameNo = OnTheKey;
             graphic.PrepareFrame(Dt, out _, out _);
             Assert.AreEqual(1, Frame10(received).Count, "a seek of the graphic's own still reports its landing frame");
+        }
+
+        // ---- a start held before it has moved ----
+
+        [Test]
+        public void Player_AHeldStart_BringsItsEventsWithTheResume()
+        {
+            var received = new List<SpriteStudioUserData>();
+            var player = MakeEventsPlayer(received);
+            int started = 0;
+            player.OnAnimationStarted += () => started++;
+            AssertAHeldStartWaits(received, () => started, player.Play, player.Pause, player.Resume, player.Stop,
+                frame => player.FrameNo = frame, () => player.FrameNo, () => player.PrepareFrame(Dt, out _, out _));
+        }
+
+        [Test]
+        public void Graphic_AHeldStart_BringsItsEventsWithTheResume()
+        {
+            var received = new List<SpriteStudioUserData>();
+            var graphic = MakeEventsGraphic(received);
+            int started = 0;
+            graphic.OnAnimationStarted += () => started++;
+            AssertAHeldStartWaits(received, () => started, graphic.Play, graphic.Pause, graphic.Resume, graphic.Stop,
+                frame => graphic.FrameNo = frame, () => graphic.FrameNo, () => graphic.PrepareFrame(Dt, out _, out _));
+        }
+
+        private static void AssertAHeldStartWaits(List<SpriteStudioUserData> received, System.Func<int> started,
+            System.Action<float> play, System.Action pause, System.Action resume, System.Action stop,
+            System.Action<float> seek, System.Func<float> frameNo, System.Action update)
+        {
+            play(OnTheKey);
+            pause();
+            Assert.AreEqual(1, started(), "the start itself is notified at the call");
+            for (int i = 0; i < 3; i++) update();
+            Assert.IsEmpty(received, "paused on its start frame, it fires nothing");
+            Assert.AreEqual(OnTheKey, frameNo(), 1e-3f, "and the start frame is the one shown");
+            resume();
+            update();
+            Assert.AreEqual(1, Frame10(received).Count, "the first update after the resume brings the start frame's key");
+            update();
+            Assert.AreEqual(1, Frame10(received).Count, "once");
+            Assert.AreEqual(1, started(), "a resume is not a start");
+
+            received.Clear();
+            play(OnTheKey);
+            stop();
+            for (int i = 0; i < 3; i++) update();
+            Assert.IsEmpty(received, "stopped on its start frame, it fires nothing");
+            play(0f);
+            update();
+            Assert.AreEqual(1, received.FindAll(d => d.FrameNo == 0).Count, "the next play brings its own start frame's key");
+            Assert.IsEmpty(Frame10(received), "and not the one the stop dropped");
+
+            received.Clear();
+            play(0f);
+            pause();
+            seek(OnTheKey);
+            update();
+            Assert.AreEqual(1, Frame10(received).Count, "a seek reports its landing frame, paused or not");
+            resume();
+            update();
+            Assert.AreEqual(1, received.Count, "and the start frame it left is dropped");
         }
 
         // ---- a clip and the animation it names ----
