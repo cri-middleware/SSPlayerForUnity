@@ -20,7 +20,7 @@ public struct SequenceItem : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static SequenceItem GetRootAsSequenceItem(ByteBuffer _bb) { return GetRootAsSequenceItem(_bb, new SequenceItem()); }
   public static SequenceItem GetRootAsSequenceItem(ByteBuffer _bb, SequenceItem obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -91,7 +91,7 @@ public struct Sequence : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Sequence GetRootAsSequence(ByteBuffer _bb) { return GetRootAsSequence(_bb, new Sequence()); }
   public static Sequence GetRootAsSequence(ByteBuffer _bb, Sequence obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -190,7 +190,7 @@ public struct SsSequenceBinary : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static SsSequenceBinary GetRootAsSsSequenceBinary(ByteBuffer _bb) { return GetRootAsSsSequenceBinary(_bb, new SsSequenceBinary()); }
   public static SsSequenceBinary GetRootAsSsSequenceBinary(ByteBuffer _bb, SsSequenceBinary obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public static bool SsSequenceBinaryBufferHasIdentifier(ByteBuffer _bb) { return Table.__has_identifier(_bb, "SSQB"); }

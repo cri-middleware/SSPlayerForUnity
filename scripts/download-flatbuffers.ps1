@@ -6,7 +6,7 @@ $ProgressPreference = "SilentlyContinue"
 $baseDirectory = Split-Path -Parent $PSCommandPath
 $rootDirectory = Split-Path -Parent $baseDirectory
 
-$VERSION = "25.12.19"
+$VERSION = "26.12.11"
 $ZIP_URL = "https://github.com/google/flatbuffers/archive/refs/tags/v$VERSION.zip"
 $TEMP_DIR = Join-Path $rootDirectory "scripts/.temp_flatbuffers"
 $OUTPUT_DIR = Join-Path $rootDirectory "package/Runtime/FlatBuffers"

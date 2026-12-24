@@ -29,6 +29,10 @@
 
 ## 主な機能 (Key Features)
 
+![虹色のバイザーとパステルピンクの鎧をまとったスプラが、水晶の穂先の長い槍を構えて跳んでいる。青いグラデーションの背景に、足元のまわりをキラキラが漂い、下に影が落ちている。](./assets/spra-example.webp)
+
+[SpriteStudio のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#spra)のスプラを、`SpriteStudioPlayer` の **Sub-Frame Interpolation** をオンにして Unity で描画したもの。キャラクターもパーティクルエフェクトも 1 つのアニメーションです。© 株式会社ウェブテクノロジ
+
 - **キャラクターが“生きる”。** 呼吸・まばたき、なびく髪や衣装、斬撃・魔法のエフェクトまで——動きは専用エディタ（SpriteStudio）でボーン・メッシュ変形・パーティクルを使ってビジュアルに作り込みます。アーティストは自分のツールで作業し、Unity はその結果を再生するだけです。再生中のアニメーションはトラックに重ねたりクロスフェードしたりでき、歩きから走りへも飛ばずになめらかにつながります（[モーションブレンド](./workflow/motion_blending.md)）。
 - **キャラクターだけでなく、エフェクトや UI、シーン全体も。** パーティクルエフェクトはキャラクターと同じタイムライン上で作れるので、別のエフェクトシステムを用意する必要はありません。キャラクター・背景・エフェクト・UI を組み合わせたカットシーンや画面全体の演出も、Unity では 1 つのアニメーションとして再生できます。
 - **シーンにも UI にも。** `SpriteStudioPlayer` はワールド空間に、`SpriteStudioGraphic` は uGUI の Canvas に描画します。Canvas では `RectTransform` に収まり、**Mask** / **Rect Mask 2D** に従い、状態ごとに区間を流すボタンやトグルにもなります（[ボタンと UI 状態](./workflow/ui_buttons.md)）。どちらも C# から操作でき（パーツ単位の上書き、セルマップのテクスチャ差し替え、ユーザーデータ・シグナル・オーディオのキー通知に対応 — [スクリプト制御とイベント](./workflow/usage_scripting.md)）、`SpriteStudioPlayer` はさらにパーツへの `Transform` の追従と Timeline にも対応します。

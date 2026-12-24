@@ -371,7 +371,7 @@ namespace SpriteStudio.Runtime
         {
             if (Internal == null) return;
             Internal.Tick(deltaTime, subFrameEnabled);
-            Internal.ScheduleMeshUpdate(deltaTime);
+            Internal.ScheduleMeshUpdate(Internal.SlotDelta(deltaTime));
         }
     }
 }

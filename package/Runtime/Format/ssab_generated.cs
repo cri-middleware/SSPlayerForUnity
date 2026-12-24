@@ -405,7 +405,7 @@ public struct Vec2 : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Vec2 GetRootAsVec2(ByteBuffer _bb) { return GetRootAsVec2(_bb, new Vec2()); }
   public static Vec2 GetRootAsVec2(ByteBuffer _bb, Vec2 obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -447,7 +447,7 @@ public struct Bounds : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Bounds GetRootAsBounds(ByteBuffer _bb) { return GetRootAsBounds(_bb, new Bounds()); }
   public static Bounds GetRootAsBounds(ByteBuffer _bb, Bounds obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -499,7 +499,7 @@ public struct Region : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Region GetRootAsRegion(ByteBuffer _bb) { return GetRootAsRegion(_bb, new Region()); }
   public static Region GetRootAsRegion(ByteBuffer _bb, Region obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -551,7 +551,7 @@ public struct MinMax2 : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static MinMax2 GetRootAsMinMax2(ByteBuffer _bb) { return GetRootAsMinMax2(_bb, new MinMax2()); }
   public static MinMax2 GetRootAsMinMax2(ByteBuffer _bb, MinMax2 obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -603,7 +603,7 @@ public struct U8Color : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static U8Color GetRootAsU8Color(ByteBuffer _bb) { return GetRootAsU8Color(_bb, new U8Color()); }
   public static U8Color GetRootAsU8Color(ByteBuffer _bb, U8Color obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -677,7 +677,7 @@ public struct NoneValueEntry : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static NoneValueEntry GetRootAsNoneValueEntry(ByteBuffer _bb) { return GetRootAsNoneValueEntry(_bb, new NoneValueEntry()); }
   public static NoneValueEntry GetRootAsNoneValueEntry(ByteBuffer _bb, NoneValueEntry obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -704,7 +704,7 @@ public struct BoolValueEntry : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static BoolValueEntry GetRootAsBoolValueEntry(ByteBuffer _bb) { return GetRootAsBoolValueEntry(_bb, new BoolValueEntry()); }
   public static BoolValueEntry GetRootAsBoolValueEntry(ByteBuffer _bb, BoolValueEntry obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -741,7 +741,7 @@ public struct IntValueEntry : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static IntValueEntry GetRootAsIntValueEntry(ByteBuffer _bb) { return GetRootAsIntValueEntry(_bb, new IntValueEntry()); }
   public static IntValueEntry GetRootAsIntValueEntry(ByteBuffer _bb, IntValueEntry obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -778,7 +778,7 @@ public struct FloatValueEntry : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static FloatValueEntry GetRootAsFloatValueEntry(ByteBuffer _bb) { return GetRootAsFloatValueEntry(_bb, new FloatValueEntry()); }
   public static FloatValueEntry GetRootAsFloatValueEntry(ByteBuffer _bb, FloatValueEntry obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -815,7 +815,7 @@ public struct StringValueEntry : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static StringValueEntry GetRootAsStringValueEntry(ByteBuffer _bb) { return GetRootAsStringValueEntry(_bb, new StringValueEntry()); }
   public static StringValueEntry GetRootAsStringValueEntry(ByteBuffer _bb, StringValueEntry obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -859,7 +859,7 @@ public struct Vec2ValueEntry : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Vec2ValueEntry GetRootAsVec2ValueEntry(ByteBuffer _bb) { return GetRootAsVec2ValueEntry(_bb, new Vec2ValueEntry()); }
   public static Vec2ValueEntry GetRootAsVec2ValueEntry(ByteBuffer _bb, Vec2ValueEntry obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -897,7 +897,7 @@ public struct MinMax2ValueEntry : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static MinMax2ValueEntry GetRootAsMinMax2ValueEntry(ByteBuffer _bb) { return GetRootAsMinMax2ValueEntry(_bb, new MinMax2ValueEntry()); }
   public static MinMax2ValueEntry GetRootAsMinMax2ValueEntry(ByteBuffer _bb, MinMax2ValueEntry obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -935,7 +935,7 @@ public struct EventUserData : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EventUserData GetRootAsEventUserData(ByteBuffer _bb) { return GetRootAsEventUserData(_bb, new EventUserData()); }
   public static EventUserData GetRootAsEventUserData(ByteBuffer _bb, EventUserData obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1007,7 +1007,7 @@ public struct EventSignal : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EventSignal GetRootAsEventSignal(ByteBuffer _bb) { return GetRootAsEventSignal(_bb, new EventSignal()); }
   public static EventSignal GetRootAsEventSignal(ByteBuffer _bb, EventSignal obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1079,7 +1079,7 @@ public struct EventAudio : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EventAudio GetRootAsEventAudio(ByteBuffer _bb) { return GetRootAsEventAudio(_bb, new EventAudio()); }
   public static EventAudio GetRootAsEventAudio(ByteBuffer _bb, EventAudio obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1151,7 +1151,7 @@ public struct EventInstance : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EventInstance GetRootAsEventInstance(ByteBuffer _bb) { return GetRootAsEventInstance(_bb, new EventInstance()); }
   public static EventInstance GetRootAsEventInstance(ByteBuffer _bb, EventInstance obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1223,7 +1223,7 @@ public struct EventEffect : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EventEffect GetRootAsEventEffect(ByteBuffer _bb) { return GetRootAsEventEffect(_bb, new EventEffect()); }
   public static EventEffect GetRootAsEventEffect(ByteBuffer _bb, EventEffect obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1295,7 +1295,7 @@ public struct EventsPerFrame : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EventsPerFrame GetRootAsEventsPerFrame(ByteBuffer _bb) { return GetRootAsEventsPerFrame(_bb, new EventsPerFrame()); }
   public static EventsPerFrame GetRootAsEventsPerFrame(ByteBuffer _bb, EventsPerFrame obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1421,7 +1421,7 @@ public struct Cell : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Cell GetRootAsCell(ByteBuffer _bb) { return GetRootAsCell(_bb, new Cell()); }
   public static Cell GetRootAsCell(ByteBuffer _bb, Cell obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1567,7 +1567,7 @@ public struct CellMap : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static CellMap GetRootAsCellMap(ByteBuffer _bb) { return GetRootAsCellMap(_bb, new CellMap()); }
   public static CellMap GetRootAsCellMap(ByteBuffer _bb, CellMap obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1690,7 +1690,7 @@ public struct EffectParticlePointGravity : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectParticlePointGravity GetRootAsEffectParticlePointGravity(ByteBuffer _bb) { return GetRootAsEffectParticlePointGravity(_bb, new EffectParticlePointGravity()); }
   public static EffectParticlePointGravity GetRootAsEffectParticlePointGravity(ByteBuffer _bb, EffectParticlePointGravity obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1733,7 +1733,7 @@ public struct MinMax2AndVec2ValueTable : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static MinMax2AndVec2ValueTable GetRootAsMinMax2AndVec2ValueTable(ByteBuffer _bb) { return GetRootAsMinMax2AndVec2ValueTable(_bb, new MinMax2AndVec2ValueTable()); }
   public static MinMax2AndVec2ValueTable GetRootAsMinMax2AndVec2ValueTable(ByteBuffer _bb, MinMax2AndVec2ValueTable obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1776,7 +1776,7 @@ public struct EffectParticleElementTransColor : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectParticleElementTransColor GetRootAsEffectParticleElementTransColor(ByteBuffer _bb) { return GetRootAsEffectParticleElementTransColor(_bb, new EffectParticleElementTransColor()); }
   public static EffectParticleElementTransColor GetRootAsEffectParticleElementTransColor(ByteBuffer _bb, EffectParticleElementTransColor obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1818,7 +1818,7 @@ public struct EffectParticleElementInitColor : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectParticleElementInitColor GetRootAsEffectParticleElementInitColor(ByteBuffer _bb) { return GetRootAsEffectParticleElementInitColor(_bb, new EffectParticleElementInitColor()); }
   public static EffectParticleElementInitColor GetRootAsEffectParticleElementInitColor(ByteBuffer _bb, EffectParticleElementInitColor obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1860,7 +1860,7 @@ public struct EffectParticleElementRotationTrans : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectParticleElementRotationTrans GetRootAsEffectParticleElementRotationTrans(ByteBuffer _bb) { return GetRootAsEffectParticleElementRotationTrans(_bb, new EffectParticleElementRotationTrans()); }
   public static EffectParticleElementRotationTrans GetRootAsEffectParticleElementRotationTrans(ByteBuffer _bb, EffectParticleElementRotationTrans obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1902,7 +1902,7 @@ public struct EffectParticleElementRotation : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectParticleElementRotation GetRootAsEffectParticleElementRotation(ByteBuffer _bb) { return GetRootAsEffectParticleElementRotation(_bb, new EffectParticleElementRotation()); }
   public static EffectParticleElementRotation GetRootAsEffectParticleElementRotation(ByteBuffer _bb, EffectParticleElementRotation obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -1946,7 +1946,7 @@ public struct EffectParticleElementBasic : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectParticleElementBasic GetRootAsEffectParticleElementBasic(ByteBuffer _bb) { return GetRootAsEffectParticleElementBasic(_bb, new EffectParticleElementBasic()); }
   public static EffectParticleElementBasic GetRootAsEffectParticleElementBasic(ByteBuffer _bb, EffectParticleElementBasic obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2033,7 +2033,7 @@ public struct EffectNodeBehaviorWrapper : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectNodeBehaviorWrapper GetRootAsEffectNodeBehaviorWrapper(ByteBuffer _bb) { return GetRootAsEffectNodeBehaviorWrapper(_bb, new EffectNodeBehaviorWrapper()); }
   public static EffectNodeBehaviorWrapper GetRootAsEffectNodeBehaviorWrapper(ByteBuffer _bb, EffectNodeBehaviorWrapper obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2092,7 +2092,7 @@ public struct EffectNode : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectNode GetRootAsEffectNode(ByteBuffer _bb) { return GetRootAsEffectNode(_bb, new EffectNode()); }
   public static EffectNode GetRootAsEffectNode(ByteBuffer _bb, EffectNode obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2165,7 +2165,7 @@ public struct Effect : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Effect GetRootAsEffect(ByteBuffer _bb) { return GetRootAsEffect(_bb, new Effect()); }
   public static Effect GetRootAsEffect(ByteBuffer _bb, Effect obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2276,7 +2276,7 @@ public struct SoundFile : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static SoundFile GetRootAsSoundFile(ByteBuffer _bb) { return GetRootAsSoundFile(_bb, new SoundFile()); }
   public static SoundFile GetRootAsSoundFile(ByteBuffer _bb, SoundFile obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2374,7 +2374,7 @@ public struct SoundList : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static SoundList GetRootAsSoundList(ByteBuffer _bb) { return GetRootAsSoundList(_bb, new SoundList()); }
   public static SoundList GetRootAsSoundList(ByteBuffer _bb, SoundList obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2463,7 +2463,7 @@ public struct FontGlyphBitmap : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static FontGlyphBitmap GetRootAsFontGlyphBitmap(ByteBuffer _bb) { return GetRootAsFontGlyphBitmap(_bb, new FontGlyphBitmap()); }
   public static FontGlyphBitmap GetRootAsFontGlyphBitmap(ByteBuffer _bb, FontGlyphBitmap obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2565,7 +2565,7 @@ public struct FontBitmap : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static FontBitmap GetRootAsFontBitmap(ByteBuffer _bb) { return GetRootAsFontBitmap(_bb, new FontBitmap()); }
   public static FontBitmap GetRootAsFontBitmap(ByteBuffer _bb, FontBitmap obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2743,7 +2743,7 @@ public struct PartMeshBinding : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartMeshBinding GetRootAsPartMeshBinding(ByteBuffer _bb) { return GetRootAsPartMeshBinding(_bb, new PartMeshBinding()); }
   public static PartMeshBinding GetRootAsPartMeshBinding(ByteBuffer _bb, PartMeshBinding obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2860,7 +2860,7 @@ public struct PartAttributeCell : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeCell GetRootAsPartAttributeCell(ByteBuffer _bb) { return GetRootAsPartAttributeCell(_bb, new PartAttributeCell()); }
   public static PartAttributeCell GetRootAsPartAttributeCell(ByteBuffer _bb, PartAttributeCell obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2902,7 +2902,7 @@ public struct SsAttributePartColorKeyValueColor : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static SsAttributePartColorKeyValueColor GetRootAsSsAttributePartColorKeyValueColor(ByteBuffer _bb) { return GetRootAsSsAttributePartColorKeyValueColor(_bb, new SsAttributePartColorKeyValueColor()); }
   public static SsAttributePartColorKeyValueColor GetRootAsSsAttributePartColorKeyValueColor(ByteBuffer _bb, SsAttributePartColorKeyValueColor obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -2944,7 +2944,7 @@ public struct PartAttributePartColor : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributePartColor GetRootAsPartAttributePartColor(ByteBuffer _bb) { return GetRootAsPartAttributePartColor(_bb, new PartAttributePartColor()); }
   public static PartAttributePartColor GetRootAsPartAttributePartColor(ByteBuffer _bb, PartAttributePartColor obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3001,7 +3001,7 @@ public struct PartAttributeVertex : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeVertex GetRootAsPartAttributeVertex(ByteBuffer _bb) { return GetRootAsPartAttributeVertex(_bb, new PartAttributeVertex()); }
   public static PartAttributeVertex GetRootAsPartAttributeVertex(ByteBuffer _bb, PartAttributeVertex obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3053,7 +3053,7 @@ public struct PartAttributeInstance : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeInstance GetRootAsPartAttributeInstance(ByteBuffer _bb) { return GetRootAsPartAttributeInstance(_bb, new PartAttributeInstance()); }
   public static PartAttributeInstance GetRootAsPartAttributeInstance(ByteBuffer _bb, PartAttributeInstance obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3130,7 +3130,7 @@ public struct PartAttributeEffect : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeEffect GetRootAsPartAttributeEffect(ByteBuffer _bb) { return GetRootAsPartAttributeEffect(_bb, new PartAttributeEffect()); }
   public static PartAttributeEffect GetRootAsPartAttributeEffect(ByteBuffer _bb, PartAttributeEffect obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3177,7 +3177,7 @@ public struct PartAttributeDeform : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeDeform GetRootAsPartAttributeDeform(ByteBuffer _bb) { return GetRootAsPartAttributeDeform(_bb, new PartAttributeDeform()); }
   public static PartAttributeDeform GetRootAsPartAttributeDeform(ByteBuffer _bb, PartAttributeDeform obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3260,7 +3260,7 @@ public struct PartAttributeShader : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeShader GetRootAsPartAttributeShader(ByteBuffer _bb) { return GetRootAsPartAttributeShader(_bb, new PartAttributeShader()); }
   public static PartAttributeShader GetRootAsPartAttributeShader(ByteBuffer _bb, PartAttributeShader obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3369,7 +3369,7 @@ public struct PartAttributeUserData : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeUserData GetRootAsPartAttributeUserData(ByteBuffer _bb) { return GetRootAsPartAttributeUserData(_bb, new PartAttributeUserData()); }
   public static PartAttributeUserData GetRootAsPartAttributeUserData(ByteBuffer _bb, PartAttributeUserData obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3427,7 +3427,7 @@ public struct SignalCommandParam : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static SignalCommandParam GetRootAsSignalCommandParam(ByteBuffer _bb) { return GetRootAsSignalCommandParam(_bb, new SignalCommandParam()); }
   public static SignalCommandParam GetRootAsSignalCommandParam(ByteBuffer _bb, SignalCommandParam obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3493,7 +3493,7 @@ public struct PartAttributeSignal : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeSignal GetRootAsPartAttributeSignal(ByteBuffer _bb) { return GetRootAsPartAttributeSignal(_bb, new PartAttributeSignal()); }
   public static PartAttributeSignal GetRootAsPartAttributeSignal(ByteBuffer _bb, PartAttributeSignal obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3554,7 +3554,7 @@ public struct PartAttributeAudio : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeAudio GetRootAsPartAttributeAudio(ByteBuffer _bb) { return GetRootAsPartAttributeAudio(_bb, new PartAttributeAudio()); }
   public static PartAttributeAudio GetRootAsPartAttributeAudio(ByteBuffer _bb, PartAttributeAudio obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3613,7 +3613,7 @@ public struct InitialPartAttributes : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static InitialPartAttributes GetRootAsInitialPartAttributes(ByteBuffer _bb) { return GetRootAsInitialPartAttributes(_bb, new InitialPartAttributes()); }
   public static InitialPartAttributes GetRootAsInitialPartAttributes(ByteBuffer _bb, InitialPartAttributes obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3845,7 +3845,7 @@ public struct InitialEvents : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static InitialEvents GetRootAsInitialEvents(ByteBuffer _bb) { return GetRootAsInitialEvents(_bb, new InitialEvents()); }
   public static InitialEvents GetRootAsInitialEvents(ByteBuffer _bb, InitialEvents obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3902,7 +3902,7 @@ public struct PartTypeShape : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartTypeShape GetRootAsPartTypeShape(ByteBuffer _bb) { return GetRootAsPartTypeShape(_bb, new PartTypeShape()); }
   public static PartTypeShape GetRootAsPartTypeShape(ByteBuffer _bb, PartTypeShape obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -3939,7 +3939,7 @@ public struct PartTypeText : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartTypeText GetRootAsPartTypeText(ByteBuffer _bb) { return GetRootAsPartTypeText(_bb, new PartTypeText()); }
   public static PartTypeText GetRootAsPartTypeText(ByteBuffer _bb, PartTypeText obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4039,7 +4039,7 @@ public struct PartTypeNines : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartTypeNines GetRootAsPartTypeNines(ByteBuffer _bb) { return GetRootAsPartTypeNines(_bb, new PartTypeNines()); }
   public static PartTypeNines GetRootAsPartTypeNines(ByteBuffer _bb, PartTypeNines obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4096,7 +4096,7 @@ public struct PartTypeInstance : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartTypeInstance GetRootAsPartTypeInstance(ByteBuffer _bb) { return GetRootAsPartTypeInstance(_bb, new PartTypeInstance()); }
   public static PartTypeInstance GetRootAsPartTypeInstance(ByteBuffer _bb, PartTypeInstance obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4162,7 +4162,7 @@ public struct PartTypeEffect : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartTypeEffect GetRootAsPartTypeEffect(ByteBuffer _bb) { return GetRootAsPartTypeEffect(_bb, new PartTypeEffect()); }
   public static PartTypeEffect GetRootAsPartTypeEffect(ByteBuffer _bb, PartTypeEffect obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4199,7 +4199,7 @@ public struct PartData : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartData GetRootAsPartData(ByteBuffer _bb) { return GetRootAsPartData(_bb, new PartData()); }
   public static PartData GetRootAsPartData(ByteBuffer _bb, PartData obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4315,7 +4315,7 @@ public struct Label : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Label GetRootAsLabel(ByteBuffer _bb) { return GetRootAsLabel(_bb, new Label()); }
   public static Label GetRootAsLabel(ByteBuffer _bb, Label obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4398,7 +4398,7 @@ public struct PartAnimationData : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAnimationData GetRootAsPartAnimationData(ByteBuffer _bb) { return GetRootAsPartAnimationData(_bb, new PartAnimationData()); }
   public static PartAnimationData GetRootAsPartAnimationData(ByteBuffer _bb, PartAnimationData obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4620,7 +4620,7 @@ public struct Keyframes : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static Keyframes GetRootAsKeyframes(ByteBuffer _bb) { return GetRootAsKeyframes(_bb, new Keyframes()); }
   public static Keyframes GetRootAsKeyframes(ByteBuffer _bb, Keyframes obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4840,7 +4840,7 @@ public struct AnimationData : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static AnimationData GetRootAsAnimationData(ByteBuffer _bb) { return GetRootAsAnimationData(_bb, new AnimationData()); }
   public static AnimationData GetRootAsAnimationData(ByteBuffer _bb, AnimationData obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -4980,7 +4980,7 @@ public struct ExternalTexture : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static ExternalTexture GetRootAsExternalTexture(ByteBuffer _bb) { return GetRootAsExternalTexture(_bb, new ExternalTexture()); }
   public static ExternalTexture GetRootAsExternalTexture(ByteBuffer _bb, ExternalTexture obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -5057,7 +5057,7 @@ public struct ExternalInstance : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static ExternalInstance GetRootAsExternalInstance(ByteBuffer _bb) { return GetRootAsExternalInstance(_bb, new ExternalInstance()); }
   public static ExternalInstance GetRootAsExternalInstance(ByteBuffer _bb, ExternalInstance obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -5121,7 +5121,7 @@ public struct EmbeddedAsset : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EmbeddedAsset GetRootAsEmbeddedAsset(ByteBuffer _bb) { return GetRootAsEmbeddedAsset(_bb, new EmbeddedAsset()); }
   public static EmbeddedAsset GetRootAsEmbeddedAsset(ByteBuffer _bb, EmbeddedAsset obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -5215,7 +5215,7 @@ public struct SsAnimeBinary : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static SsAnimeBinary GetRootAsSsAnimeBinary(ByteBuffer _bb) { return GetRootAsSsAnimeBinary(_bb, new SsAnimeBinary()); }
   public static SsAnimeBinary GetRootAsSsAnimeBinary(ByteBuffer _bb, SsAnimeBinary obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public static bool SsAnimeBinaryBufferHasIdentifier(ByteBuffer _bb) { return Table.__has_identifier(_bb, "SSAB"); }

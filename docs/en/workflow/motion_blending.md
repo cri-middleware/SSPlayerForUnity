@@ -164,6 +164,7 @@ Every track runs on the character's one clock, and the playback controls act on 
 | `Stop()` | Stops the whole character where it stands. Only `Play()` restarts it |
 
 - **Track 0 finishing does not stop the clock.** Overlays and fades carry on after track 0 has played its last loop. `IsPlaying`, `IsPausing`, `IsFinished` and the `OnAnimation*` events describe track 0, and report its end as usual.
+- **Independently played Instance and Effect parts stop when track 0 ends**, even while an overlay plays on.
 - The playback section is track 0's alone. The other playback settings are each track's — see the next section.
 
 ## A track's playback settings

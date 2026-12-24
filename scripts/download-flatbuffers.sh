@@ -5,7 +5,7 @@ BASEDIR=$(cd $BASEDIR && pwd -P)
 ROOTDIR=${BASEDIR}/..
 ROOTDIR=$(cd $ROOTDIR && pwd -P)
 
-VERSION="25.12.19"
+VERSION="26.12.11"
 ZIP_URL="https://github.com/google/flatbuffers/archive/refs/tags/v${VERSION}.zip"
 TEMP_DIR="${ROOTDIR}/scripts/.temp_flatbuffers"
 OUTPUT_DIR="${ROOTDIR}/package/Runtime/FlatBuffers"

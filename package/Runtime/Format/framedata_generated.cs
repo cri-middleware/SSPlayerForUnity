@@ -247,7 +247,7 @@ public struct PartAttributeDeform : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static PartAttributeDeform GetRootAsPartAttributeDeform(ByteBuffer _bb) { return GetRootAsPartAttributeDeform(_bb, new PartAttributeDeform()); }
   public static PartAttributeDeform GetRootAsPartAttributeDeform(ByteBuffer _bb, PartAttributeDeform obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
@@ -471,7 +471,7 @@ public struct FrameData : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static FrameData GetRootAsFrameData(ByteBuffer _bb) { return GetRootAsFrameData(_bb, new FrameData()); }
   public static FrameData GetRootAsFrameData(ByteBuffer _bb, FrameData obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public static bool VerifyFrameData(ByteBuffer _bb) {Google.FlatBuffers.Verifier verifier = new Google.FlatBuffers.Verifier(_bb); return verifier.VerifyBuffer("", false, FrameDataVerify.Verify); }

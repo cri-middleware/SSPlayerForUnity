@@ -1219,7 +1219,7 @@ namespace SpriteStudio.Runtime
         void ISpriteStudioRenderable.ConsumeFrame(System.IntPtr frameDataPtr, int len, float deltaTime)
         {
             if (_core.Internal == null) return;
-            _core.Internal.ConsumeFrameData(frameDataPtr, len, deltaTime);
+            _core.Internal.ConsumeFrameData(frameDataPtr, len, ConsumeDeltaTime(deltaTime));
             // The upload's conversion runs on a worker while the other players are consumed. ApplyAndRender
             // converts again only if Graphic.color has changed by then.
             if (_sharedMesh != null) _core.Internal.ScheduleCanvasConversion(_sharedMesh, color);
@@ -1227,7 +1227,10 @@ namespace SpriteStudio.Runtime
 
         SpriteStudioInternalPlayer ISpriteStudioRenderable.InternalPlayer => _core.Internal;
 
-        float ISpriteStudioRenderable.ConsumeDeltaTime(float deltaTime) => deltaTime;
+        float ISpriteStudioRenderable.ConsumeDeltaTime(float deltaTime) => ConsumeDeltaTime(deltaTime);
+
+        // 0 unless the animation is playing
+        private float ConsumeDeltaTime(float deltaTime) => _core.Internal?.SlotDelta(deltaTime) ?? 0f;
 
         void ISpriteStudioRenderable.ApplyAndRender() => ApplyAndRender();
 

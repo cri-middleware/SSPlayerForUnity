@@ -36,7 +36,7 @@ public struct EffectDrawPlan : IFlatbufferObject
 {
   private Table __p;
   public ByteBuffer ByteBuffer { get { return __p.bb; } }
-  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_25_12_19(); }
+  public static void ValidateVersion() { FlatBufferConstants.FLATBUFFERS_26_12_11(); }
   public static EffectDrawPlan GetRootAsEffectDrawPlan(ByteBuffer _bb) { return GetRootAsEffectDrawPlan(_bb, new EffectDrawPlan()); }
   public static EffectDrawPlan GetRootAsEffectDrawPlan(ByteBuffer _bb, EffectDrawPlan obj) { return (obj.__assign(_bb.GetInt(_bb.Position) + _bb.Position, _bb)); }
   public static bool VerifyEffectDrawPlan(ByteBuffer _bb) {Google.FlatBuffers.Verifier verifier = new Google.FlatBuffers.Verifier(_bb); return verifier.VerifyBuffer("", false, EffectDrawPlanVerify.Verify); }

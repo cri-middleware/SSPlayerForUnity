@@ -2,7 +2,7 @@
 
 [← Back to documentation index](../index.md)
 
-This page explains how to add SpriteStudio Player for Unity to your project: install the released package, from npm or as a tarball.
+This page explains how to add SpriteStudio Player for Unity to your project: install the released package, from npm, from OpenUPM or as a tarball.
 
 ## Supported Environment
 
@@ -38,7 +38,7 @@ Console builds are not part of the public package. To discuss a console, includi
 
 ## Install the Released Package
 
-This is the easiest and most reliable method. It uses the precompiled package each release publishes, on npm and as a tarball on GitHub Releases: the same package in both places. From npm, Package Manager fetches it by name; the tarball needs no setup.
+This is the easiest and most reliable method. It uses the precompiled package each release publishes, on npm, on OpenUPM and as a tarball on GitHub Releases: the same package in all three. From npm or OpenUPM, Package Manager fetches it by name; the tarball needs no setup.
 
 ### From npm
 
@@ -73,6 +73,10 @@ The same two settings can go into `Packages/manifest.json` instead, beside the e
 }
 ```
 
+### From OpenUPM
+
+The package is also on [OpenUPM](https://openupm.com/packages/jp.co.cri-mw.spritestudio.ssplayer-unity/). Its page there has the steps.
+
 ### From a tarball
 
 1. Download the package tarball. The stable link below always points to the latest release:
@@ -90,7 +94,7 @@ The same two settings can go into `Packages/manifest.json` instead, beside the e
 >
 > It covers both the version-pinned tarball and the stable alias, so it reports `OK` for whichever one you downloaded and `No such file or directory` for the other.
 
-> **Note:** Package Manager's *Install package from git URL...* cannot install this package. The native plugin binaries are distributed only inside the released package, so install it from npm or with *Install package from tarball...*.
+> **Note:** Package Manager's *Install package from git URL...* cannot install this package. The native plugin binaries are distributed only inside the released package, so install it from npm or OpenUPM, or with *Install package from tarball...*.
 
 ---
 
