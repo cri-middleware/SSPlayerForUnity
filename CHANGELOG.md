@@ -5,12 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [7.0.0] - 2026-12-24
 
 ### Changed
 - **Independently played Instance and Effect parts move only while the animation plays.** They kept running under `Pause()` and `Stop()`, and after the last loop had ended. Now they hold where they are; `Resume()` carries them on and `Play()` starts them over. A paused, stopped or finished character with Instance or Effect parts is no longer rebuilt every frame, unless **Sub Frame** is on.
 - **The start frame's events wait until playback moves.** `Pause()` right after `Play()` still fired the start frame's user data, signals and audio, and so did `Stop()`. Now `Resume()` brings them once, on the first update after it, and after `Stop()` only the next `Play()` brings its own, so a character can wait on its first frame, or on the one given to `Play(startFrame)`, without a sound or an event. A game that relied on them arriving while paused receives them on `Resume()`. Seeks and `OnAnimationStarted` are as before.
 - **The FlatBuffers C# runtime in `package/Runtime/FlatBuffers/` is 26.12.11, up from 25.12.19.** How a `.ssab` is read and drawn does not change.
+- **A `.sspj` that uses the per-part Inheritance Settings no longer converts.** The error in the Console names the parts. SpriteStudio 6 deprecated these settings and the player does not follow them, so such data used to convert and then draw differently from SpriteStudio. SpriteStudio's "Convert Deprecated Features To Ver.6 Compatible." bakes them into keys; convert again after it.
+- **A `.sspj` with a text part set as a mask no longer converts.** The error in the Console names the parts. The part used to draw nothing and mask nothing. Use a shape, 9-slice or Mask part as the mask instead.
+
+### Fixed
+- **An effect that changes only in independent playback carries on.** When `Crossfade()` moves to an animation that keys the same Effect part on the same frame, and only the independent playback setting differs, the effect continues from where it is. It used to start over.
+- **An `OverwriteOnNextKeyframe` override set on the start frame is kept.** A color or cell override set after `Play()`, on a start frame that has a key, was handed back to the animation at once when the frame was drawn before playback had moved.
 
 ## [7.0.0-beta.2] - 2026-12-03
 
@@ -53,5 +59,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `LoadSsab` checks only the `"SSAB"` file identifier before handing the buffer to the native runtime; full structural verification is pending an upstream FlatBuffers fix (see [ROADMAP.md](./ROADMAP.md)).
 - Constraints inherited from the shared runtime - `independent=true` parts under reverse playback and seeking, seeking not firing skipped events, no reverse audio, single-`.ssab` blending - are documented in [Shared Limitations](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/limitations/).
 
+[7.0.0]: https://github.com/cri-middleware/SSPlayerForUnity/releases/tag/v7.0.0
 [7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForUnity/releases/tag/v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForUnity/releases/tag/v7.0.0-beta.1
