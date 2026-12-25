@@ -1298,6 +1298,7 @@ namespace SpriteStudio.Runtime
             // is-per-part AddOn parts.
             _core.Internal.BindShaderCatalog(_shaderCatalog);
             // Under Timeline control, render the frame set by SetTime, so do not auto-advance (advance=false)
+            _core.BeginUpdate();
             // In a finally: a handler that throws out of the update has still had its landing frame reported.
             try { _core.Internal.PrepareFrameData(deltaTime, !_timelineControlled, out handle, out drawFrame); }
             finally { _core.EndUpdate(); }

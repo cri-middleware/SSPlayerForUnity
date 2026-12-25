@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **A seek from an event handler lands like any other.** Setting `FrameNo` in a handler, `OnAnimationFinished` for example, played the sound on the frame it landed on. The key is still reported to `OnAudio`, on the next update, and does not sound.
+- **`SetAnimation()` without `Play()` starts Instance and Effect parts from the new animation's keys.** Where both animations keyed the part on the same frame, usually frame 0, the part kept the previous animation's section, loop count, direction and speed. A Timeline track with one clip after another, the Edit mode preview, and a UI state held under reduced motion showed it.
+
 ## [7.0.0] - 2026-12-24
 
 ### Changed

@@ -181,6 +181,30 @@ namespace SpriteStudio.Runtime.Tests
         }
 
         /// <summary>
+        /// Setting an animation up without playing it, as a Timeline clip and an edit preview do, starts from its own
+        /// keys. A slot that remembers the key it last started takes one on the same frame for that key.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SetupWithoutPlay_StartsTheChildrenFromItsOwnKeys([Values(true, false)] bool parallel)
+        {
+            var players = Play(Instance, parallel);
+            var player = players[0];
+            string animation = player.InternalPlayer.CurrentAnimationName;
+            // On the internal player: the fixture has one animation, and the component's SetAnimation() leaves the
+            // one already set up alone.
+            Assert.IsTrue(player.InternalPlayer.SetupAnimation(animation));
+            yield return Ticks(2);
+            float[] fresh = IndependentFrames(player);
+
+            player.Play();
+            yield return Ticks(20);
+            CollectionAssert.AreNotEqual(fresh, IndependentFrames(player), "no child moved, so this proves nothing");
+            Assert.IsTrue(player.InternalPlayer.SetupAnimation(animation));
+            yield return Ticks(2);
+            CollectionAssert.AreEqual(fresh, IndependentFrames(player), "a child was left where the last playback had it");
+        }
+
+        /// <summary>
         /// Turned off under a pause, Sub Frame puts a child standing between two frames onto a whole one, while
         /// the parent, on a whole frame already, keeps its frame number.
         /// </summary>
