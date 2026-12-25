@@ -756,6 +756,7 @@ internal struct MaskPartData
                 {
                     // setup_animation resets the native world matrices to identity; force a geometry rebuild.
                     _geometryBuilder?.InvalidateFrameCache();
+                    ResetSlotsPlaybackState();
 
                     if (_ssab.HasValue)
                     {
@@ -808,7 +809,7 @@ internal struct MaskPartData
         /// Reset every effect/instance slot's "last started key" playback memory (recursing into
         /// instance children) so an explicit head-out re-fires independent effects/instances from
         /// scratch instead of debouncing the first key as the same one the slot last started. Called
-        /// from Play(). The reset itself lives in the runtime (ss_effect_slot_reset /
+        /// from Play(), and when an animation is set up, whose key on the same frame is another key. The reset itself lives in the runtime (ss_effect_slot_reset /
         /// ss_instance_slot_reset); the host only iterates the slots it owns.
         /// </summary>
         internal void ResetSlotsPlaybackState()
@@ -1798,6 +1799,7 @@ internal struct MaskPartData
                         // rebuild so a same-numbered start frame is not skipped (otherwise trackers read
                         // identity = origin).
                         _geometryBuilder?.InvalidateFrameCache();
+                        ResetSlotsPlaybackState();
 
                         if (_ssab.HasValue)
                         {

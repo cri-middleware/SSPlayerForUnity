@@ -233,6 +233,41 @@ namespace SpriteStudio.Runtime.Tests
             finally { Object.DestroyImmediate(player.gameObject); }
         }
 
+        /// <summary>
+        /// A handler runs while an update is still going out, and the frame it seeks to is the next one's to report.
+        /// The mark of the seek went with the update that was ending, so its key sounded.
+        /// </summary>
+        [Test]
+        public void SeekFromAHandler_NotifiesTheLandingFramesKey_ButDoesNotPlayIt([Values(false, true)] bool stop)
+        {
+            if (!Application.isPlaying) Assert.Ignore("The built-in playback runs in Play mode only.");
+            var player = MakePlayingSoundPlayer(out int keyFrame);
+            try
+            {
+                int notified = 0;
+                player.OnAudio += a => { if (a.FrameNo == keyFrame) notified++; };
+                player.LoopCount = 1;
+                player.Play(player.InternalPlayer.GetAnimationSectionEnd());
+                bool sought = false;
+                player.OnAnimationFinished += () =>
+                {
+                    sought = true;
+                    if (!stop) player.Play();
+                    player.FrameNo = keyFrame;
+                };
+                for (int i = 0; i < 10 && !sought; i++) player.PrepareFrame(1f / 60f, out _, out _);
+                Assert.IsTrue(sought, "The animation ran out");
+                Assert.AreEqual(0, notified, "The landing frame is the next update's to report");
+                Assert.IsNull(player.GetComponent<AudioSource>(), "Nothing has sounded yet");
+
+                player.PrepareFrame(1f / 60f, out _, out _);
+
+                Assert.AreEqual(1, notified, "The landing frame's key is notified");
+                Assert.IsNull(player.GetComponent<AudioSource>(), "but it does not sound");
+            }
+            finally { Object.DestroyImmediate(player.gameObject); }
+        }
+
         [Test]
         public void PlayAfterASeek_SoundsTheStartFramesKey()
         {

@@ -312,6 +312,12 @@ namespace SpriteStudio.Runtime
         // landed there is silenced: another track's key on the same frame number is one it reached itself.
         private bool _dropLanding;
         private int _dropLandingSource;
+        // The above for the update that is going out. A handler of that update can seek again, and the next
+        // update reports where that one lands.
+        private bool _reportingLanding;
+        private bool _droppingLanding;
+        private int _reportedLandingFrame;
+        private int _reportedLandingSource;
 
         /// <summary>Moves the playhead, remembering where it lands.</summary>
         public void Seek(float frame)
@@ -340,7 +346,7 @@ namespace SpriteStudio.Runtime
         }
 
         private bool IsDroppedLanding(int frameNo, int source)
-            => _dropLanding && frameNo == _seekLandingFrame && source == _dropLandingSource;
+            => _droppingLanding && frameNo == _reportedLandingFrame && source == _reportedLandingSource;
 
         /// <summary>Moves a track's playhead. Track 0's is the character's, so moving it is a seek.</summary>
         public bool SetTrackFrame(int track, float frame)
@@ -357,13 +363,24 @@ namespace SpriteStudio.Runtime
         }
 
         /// <summary>Whether an audio key on <paramref name="frameNo"/> is a seek's landing frame, not one crossed.</summary>
-        public bool IsSeekLanding(int frameNo) => _seekPending && frameNo == _seekLandingFrame;
+        public bool IsSeekLanding(int frameNo) => _reportingLanding && frameNo == _reportedLandingFrame;
+
+        /// <summary>Called before each update, which reports the frame the last seek landed on.</summary>
+        public void BeginUpdate()
+        {
+            _reportingLanding = _seekPending;
+            _droppingLanding = _dropLanding;
+            _reportedLandingFrame = _seekLandingFrame;
+            _reportedLandingSource = _dropLandingSource;
+            _seekPending = false;
+            _dropLanding = false;
+        }
 
         /// <summary>Called after each update: the landing frame's keys have been reported by then.</summary>
         public void EndUpdate()
         {
-            _seekPending = false;
-            _dropLanding = false;
+            _reportingLanding = false;
+            _droppingLanding = false;
         }
 
         /// <summary>Advances the animation and schedules the mesh-build job (does not wait for the Job to complete).</summary>

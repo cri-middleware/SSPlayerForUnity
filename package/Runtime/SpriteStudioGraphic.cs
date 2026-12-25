@@ -1208,6 +1208,7 @@ namespace SpriteStudio.Runtime
             if (_startAfterSwap) StartPlayback();
             // Before the frame is prepared: a fit that changed drops the cache that would skip the build.
             ApplyFit();
+            _core.BeginUpdate();
             // In a finally: a handler that throws out of the update has still had its landing frame reported.
             try { _core.Internal.PrepareFrameData(deltaTime, true, out handle, out drawFrame); }
             finally { _core.EndUpdate(); }
