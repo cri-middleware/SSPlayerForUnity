@@ -162,6 +162,27 @@ namespace SpriteStudio.Runtime.Tests
         // come out of the same pass.
         private const float WholeAnimation = 1f;
 
+        /// <summary>One update can cross the last loop boundary and then the end, and reports them in that order.</summary>
+        [Test]
+        public void AnUpdateThatLoopsAndFinishes_ReportsTheLoopFirst()
+        {
+            RequireFixtures();
+            using (var player = new SpriteStudioInternalPlayer())
+            {
+                player.LoadSsab(_userData);
+                Assert.IsTrue(player.SetupAnimation("anime_1"));
+                player.SetLoop(2);
+                player.Play();
+                var order = new List<string>();
+                player.OnAnimationFinished += () => order.Add("finished");
+                player.OnAnimationLooped += () => order.Add("looped");
+
+                player.Tick(2f * WholeAnimation, false);
+
+                CollectionAssert.AreEqual(new[] { "looped", "finished" }, order);
+            }
+        }
+
         [Test]
         public void EventsOfTheFinishingUpdate_KeepTheirAnimation_WhenTheFinishHandlerSetsUpAnother()
         {
