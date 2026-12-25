@@ -171,8 +171,8 @@ jobs:
           # build fails, in a step that has nothing to do with the release.
           retention-days: 7
 
-      # The pre-release mark the draft carries: one once a full release is
-      # tagged, none before (scripts/release-channel.sh).
+      # The pre-release mark the draft carries: one for a prerelease version,
+      # none for a full release (scripts/release-channel.sh).
       # A patch to an earlier line also names the full release before it in that
       # line, which the generated notes start from instead of the newest release.
       - name: Read the Release's channel
@@ -197,8 +197,8 @@ jobs:
       # click "Publish release".
       #
       # The draft carries its pre-release mark from the step above: none for a full
-      # release or a prerelease before the first one, so `latest` resolves to it once it
-      # is published, and a pre-release after that, so `latest` stays on the full release.
+      # release, so `latest` resolves to it once it is published, and one for a
+      # prerelease, so `latest` stays on the full release.
       - name: Upload package to release
         if: steps.release.outputs.draft == 'true'
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6

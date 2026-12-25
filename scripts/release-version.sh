@@ -3,8 +3,8 @@
 # Print the UPM package version -- what a release of this package should be
 # tagged as.
 #
-#   scripts/release-version.sh          # 7.0.0-beta.1
-#   v$(scripts/release-version.sh)      # v7.0.0-beta.1  -- the git tag
+#   scripts/release-version.sh          # 7.0.0
+#   v$(scripts/release-version.sh)      # v7.0.0  -- the git tag
 #
 # It is `version` in package/package.json, and nothing else. Deliberately NOT
 # scripts/SDK_VERSION.txt: that pins which native SDK libs download-sdk.sh
