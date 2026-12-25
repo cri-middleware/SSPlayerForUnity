@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A seek from an event handler lands like any other.** Setting `FrameNo` in a handler, `OnAnimationFinished` for example, played the sound on the frame it landed on. The key is still reported to `OnAudio`, on the next update, and does not sound.
 - **`SetAnimation()` without `Play()` starts Instance and Effect parts from the new animation's keys.** Where both animations keyed the part on the same frame, usually frame 0, the part kept the previous animation's section, loop count, direction and speed. A Timeline track with one clip after another, the Edit mode preview, and a UI state held under reduced motion showed it.
 - **`OnAnimationLooped` comes before `OnAnimationFinished`** when one update crosses the last loop boundary and the end, as a long frame can. They came the other way round.
+- **Images in a subfolder get the import settings for 2D animation.** Where the cell maps keep their images in a folder of their own, Unity imported them with its defaults: scaled to a power of two in a 3D project, and down to 2048 px in any, so the parts showed the wrong area. Images already imported keep their settings; delete their `.meta` files, or set them in the Inspector as [Generated Assets](docs/en/workflow/generated_assets.md) lists.
+- **`SetSourceFrame()` on track 0's main source is a seek like `FrameNo`.** The sound on the frame it landed on played.
+- **Part transforms are right straight after `SetAnimation()`.** Until the next update they read as the origin, so an object that follows a part jumped there for a frame.
 
 ## [7.0.0] - 2026-12-24
 

@@ -754,8 +754,8 @@ internal struct MaskPartData
                 bool ok = NativeMethods.ss_runtime_setup_animation_by_hash(_handle.ptr, animationNameHash);
                 if (ok)
                 {
-                    // setup_animation resets the native world matrices to identity; force a geometry rebuild.
                     _geometryBuilder?.InvalidateFrameCache();
+                    EvaluateStandingFrame();
                     ResetSlotsPlaybackState();
 
                     if (_ssab.HasValue)
@@ -777,6 +777,20 @@ internal struct MaskPartData
                     CurrentAnimationName = _currentAnimation?.Name;
                 }
                 return ok;
+            }
+        }
+
+        /// <summary>
+        /// Evaluates the frame the playhead stands on. A setup resets the native world matrices to identity,
+        /// and a part transform read before the next update would be the origin.
+        /// </summary>
+        private void EvaluateStandingFrame()
+        {
+            unsafe
+            {
+                byte* data = null;
+                nuint length = 0;
+                NativeMethods.ss_runtime_get_frame_data(_handle.ptr, NativeMethods.ss_runtime_get_frame_no(_handle.ptr), &data, &length);
             }
         }
 
@@ -1795,10 +1809,9 @@ internal struct MaskPartData
                     bool ok = NativeMethods.ss_runtime_setup_animation(_handle.ptr, p);
                     if (ok)
                     {
-                        // setup_animation resets the native world matrices to identity; force a geometry
-                        // rebuild so a same-numbered start frame is not skipped (otherwise trackers read
-                        // identity = origin).
+                        // Force a geometry rebuild, so a same-numbered start frame is not skipped.
                         _geometryBuilder?.InvalidateFrameCache();
+                        EvaluateStandingFrame();
                         ResetSlotsPlaybackState();
 
                         if (_ssab.HasValue)

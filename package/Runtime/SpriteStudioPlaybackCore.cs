@@ -353,13 +353,24 @@ namespace SpriteStudio.Runtime
         {
             var p = Internal;
             if (p == null || !p.SetTrackFrame(track, frame)) return false;
-            if (track == 0)
-            {
-                _seekPending = true;
-                _dropLanding = false;
-                _seekLandingFrame = Mathf.FloorToInt(p.GetFrame());
-            }
+            if (track == 0) MarkSeekLanding(p);
             return true;
+        }
+
+        /// <summary>Moves a source's playhead. The main one of track 0 is the character's, so moving it is a seek.</summary>
+        public bool SetSourceFrame(int source, float frame)
+        {
+            var p = Internal;
+            if (p == null || !p.SetSourceFrame(source, frame)) return false;
+            if (source == p.GetTrackMainSource(0)) MarkSeekLanding(p);
+            return true;
+        }
+
+        private void MarkSeekLanding(SpriteStudioInternalPlayer p)
+        {
+            _seekPending = true;
+            _dropLanding = false;
+            _seekLandingFrame = Mathf.FloorToInt(p.GetFrame());
         }
 
         /// <summary>Whether an audio key on <paramref name="frameNo"/> is a seek's landing frame, not one crossed.</summary>

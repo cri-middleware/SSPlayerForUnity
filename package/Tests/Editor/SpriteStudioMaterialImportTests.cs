@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using NUnit.Framework;
 using SpriteStudio.Runtime;
@@ -84,6 +85,38 @@ namespace SpriteStudio.Editor.Tests
             AssertParallelAndMapped(off);
             Assert.That(off.Materials, Has.All.Null, "off: drawn with materials made at runtime");
             Assert.IsTrue(File.Exists(_dir + "/Ringo.mat"), "the user's .mat is not deleted");
+        }
+
+        /// <summary>A project may keep its images in a subfolder, which the .ssab names them by.</summary>
+        [Test]
+        public void AnImageInASubfolder_GetsTheSettingsOfOneBesideTheSsab()
+        {
+            // The same .ssab with its image under another name of the same length.
+            string dir = _dir + "/Nested";
+            Directory.CreateDirectory(dir + "/t");
+            byte[] ssab = File.ReadAllBytes(_dir + "/Ringo.ssab");
+            byte[] from = System.Text.Encoding.UTF8.GetBytes("Ringo.png"), to = System.Text.Encoding.UTF8.GetBytes("t/Rin.png");
+            int renamed = 0;
+            for (int i = 0; i + from.Length <= ssab.Length; i++)
+            {
+                if (!new ReadOnlySpan<byte>(ssab, i, from.Length).SequenceEqual(from)) continue;
+                Array.Copy(to, 0, ssab, i, to.Length);
+                renamed++;
+            }
+            Assume.That(renamed, Is.GreaterThan(0));
+            File.WriteAllBytes(dir + "/Nested.ssab", ssab);
+            File.Copy(_dir + "/Ringo.png", dir + "/t/Rin.png");
+            File.Copy(_dir + "/Ringo.png", dir + "/t/Other.png");
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            var beside = (TextureImporter)AssetImporter.GetAtPath(_dir + "/Ringo.png");
+            var below = (TextureImporter)AssetImporter.GetAtPath(dir + "/t/Rin.png");
+            var other = (TextureImporter)AssetImporter.GetAtPath(dir + "/t/Other.png");
+            Assert.AreEqual(8192, beside.maxTextureSize);
+            Assert.AreEqual(8192, below.maxTextureSize);
+            Assert.AreEqual(TextureImporterNPOTScale.None, below.npotScale);
+            Assert.AreEqual(TextureImporterCompression.Uncompressed, below.textureCompression);
+            Assert.AreNotEqual(8192, other.maxTextureSize, "an image no .ssab names is not ours");
         }
     }
 }

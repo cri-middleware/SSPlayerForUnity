@@ -198,23 +198,28 @@ namespace SpriteStudio.Editor
         {
             var result = new List<TextureRef>();
             var seen = new HashSet<string>();
+            foreach (var name in TextureNames(ssab)) TryAddTexture(result, seen, baseDir, name, onDependency);
+            return result;
+        }
 
+        /// <summary>The texture names a .ssab holds, relative to its folder. It loads no asset.</summary>
+        internal static IEnumerable<string> TextureNames(byte[] ssabData)
+            => TextureNames(ss.format.SsAnimeBinary.GetRootAsSsAnimeBinary(new Google.FlatBuffers.ByteBuffer(ssabData)));
+
+        private static IEnumerable<string> TextureNames(ss.format.SsAnimeBinary ssab)
+        {
             // cellmaps: the primary textures referenced by normal parts, etc.
-            int cellmapLen = ssab.CellmapsLength;
-            for (int i = 0; i < cellmapLen; i++)
+            for (int i = 0; i < ssab.CellmapsLength; i++)
             {
                 var cm = ssab.Cellmaps(i);
-                if (cm.HasValue) TryAddTexture(result, seen, baseDir, cm.Value.ImagePath, onDependency);
+                if (cm.HasValue) yield return cm.Value.ImagePath;
             }
-
             // external_textures: replacement textures for the TextureChange attribute
-            int extLen = ssab.ExternalTexturesLength;
-            for (int i = 0; i < extLen; i++)
+            for (int i = 0; i < ssab.ExternalTexturesLength; i++)
             {
                 var extTex = ssab.ExternalTextures(i);
-                if (extTex.HasValue) TryAddTexture(result, seen, baseDir, extTex.Value.Name, onDependency);
+                if (extTex.HasValue) yield return extTex.Value.Name;
             }
-            return result;
         }
 
         private static void TryAddTexture(List<TextureRef> result, HashSet<string> seen, string baseDir, string texName, Action<string> onDependency)
