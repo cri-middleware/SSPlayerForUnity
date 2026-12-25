@@ -16,7 +16,7 @@ An agent can run every block, but five things are a person's: sorting the scan's
 
 ### 1. Branch
 
-A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, or `7.0.0` after `7.0.0-beta.1`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
+A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, as in `7.1.0`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
 
 For `develop`'s work:
 
@@ -304,7 +304,7 @@ Unity 6.3 の Package Manager はすべてのパッケージの署名を確か�
 
 ### 1. ブランチ
 
-`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y` や、`7.0.0-beta.1` の後の `7.0.0` がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
+`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y`（`7.1.0` など）がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
 
 `develop` の作業を出すとき:
 
