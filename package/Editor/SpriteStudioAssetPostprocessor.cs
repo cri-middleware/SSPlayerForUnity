@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEditor;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using SpriteStudio.Runtime;
 
 namespace SpriteStudio.Editor
 {
@@ -13,32 +16,57 @@ namespace SpriteStudio.Editor
         {
             if (assetImporter.importSettingsMissing)
             {
-                string dir = Path.GetDirectoryName(assetPath);
-                if (Directory.Exists(dir))
+                if (SsabsOf(assetPath).Any())
                 {
-                    bool isSpriteStudioTexture = Directory.GetFiles(dir, "*.ssab").Length > 0;
-                    if (isSpriteStudioTexture)
-                    {
-                        var textureImporter = (TextureImporter)assetImporter;
-                        // Avoid compression artifacts in 2D animation
-                        textureImporter.textureCompression = TextureImporterCompression.Uncompressed;
-                        // SpriteStudio mostly uses 1:1 pixel rendering, no mipmaps
-                        textureImporter.mipmapEnabled = false;
-                        // Prevent edge bleeding
-                        textureImporter.wrapMode = TextureWrapMode.Clamp;
-                        // Set explicitly instead of relying on the importer's default
-                        textureImporter.filterMode = FilterMode.Bilinear;
-                        // We use custom meshes, not standard Unity sprites
-                        textureImporter.spriteImportMode = SpriteImportMode.None;
-                        // For standard Straight Alpha, this prevents black fringes around edges
-                        textureImporter.alphaIsTransparency = true;
-                        // Prevent large textures from being downscaled (e.g. 4096x4096)
-                        textureImporter.maxTextureSize = 8192;
-                        // Prevent NPOT textures from being scaled to power of two
-                        textureImporter.npotScale = TextureImporterNPOTScale.None;
-                    }
+                    var textureImporter = (TextureImporter)assetImporter;
+                    // Avoid compression artifacts in 2D animation
+                    textureImporter.textureCompression = TextureImporterCompression.Uncompressed;
+                    // SpriteStudio mostly uses 1:1 pixel rendering, no mipmaps
+                    textureImporter.mipmapEnabled = false;
+                    // Prevent edge bleeding
+                    textureImporter.wrapMode = TextureWrapMode.Clamp;
+                    // Set explicitly instead of relying on the importer's default
+                    textureImporter.filterMode = FilterMode.Bilinear;
+                    // We use custom meshes, not standard Unity sprites
+                    textureImporter.spriteImportMode = SpriteImportMode.None;
+                    // For standard Straight Alpha, this prevents black fringes around edges
+                    textureImporter.alphaIsTransparency = true;
+                    // Prevent large textures from being downscaled (e.g. 4096x4096)
+                    textureImporter.maxTextureSize = 8192;
+                    // Prevent NPOT textures from being scaled to power of two
+                    textureImporter.npotScale = TextureImporterNPOTScale.None;
                 }
             }
+        }
+
+        /// <summary>
+        /// The .ssab files a texture belongs to: every one beside it, and those in the folders above that name
+        /// it, as a project that keeps its images in a subfolder does.
+        /// </summary>
+        internal static IEnumerable<string> SsabsOf(string texturePath)
+        {
+            texturePath = texturePath.Replace("\\", "/");
+            string folder = Path.GetDirectoryName(texturePath)?.Replace("\\", "/");
+            for (bool beside = true; !string.IsNullOrEmpty(folder); beside = false)
+            {
+                if (Directory.Exists(folder))
+                {
+                    foreach (string file in Directory.GetFiles(folder, "*.ssab"))
+                    {
+                        if (beside || NamesTexture(file, texturePath.Substring(folder.Length + 1)))
+                            yield return file.Replace("\\", "/");
+                    }
+                }
+                folder = Path.GetDirectoryName(folder)?.Replace("\\", "/");
+            }
+        }
+
+        private static bool NamesTexture(string ssabPath, string relativePath)
+        {
+            byte[] ssab = File.ReadAllBytes(ssabPath);
+            return SpriteStudioSsabFormat.IsSsabBuffer(ssab)
+                && SpriteStudioAnimeAssetBuilder.TextureNames(ssab)
+                    .Any(name => string.Equals(name, relativePath, System.StringComparison.OrdinalIgnoreCase));
         }
 
         static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
@@ -53,15 +81,7 @@ namespace SpriteStudio.Editor
                 }
                 else if (str.EndsWith(".png") || str.EndsWith(".jpg") || str.EndsWith(".tga"))
                 {
-                    string dir = Path.GetDirectoryName(str);
-                    if (Directory.Exists(dir))
-                    {
-                        string[] ssabFiles = Directory.GetFiles(dir, "*.ssab");
-                        foreach (var ssab in ssabFiles)
-                        {
-                            delayedSsabChecks.Add(ssab.Replace("\\", "/"));
-                        }
-                    }
+                    delayedSsabChecks.UnionWith(SsabsOf(str));
                 }
                 else if (str.Contains("Plugins") && (str.Contains("ssruntime") || str.Contains("ssconverter")))
                 {

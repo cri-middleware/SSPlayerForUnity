@@ -27,6 +27,27 @@ namespace SpriteStudio.Runtime.Tests
             return File.Exists(absolute) ? File.ReadAllBytes(absolute) : null;
         }
 
+        /// <summary>A setup empties the matrices, and a tracker may read one before the next update.</summary>
+        [Test]
+        public void ASetUpAnimation_PosesItsPartsAtOnce([Values(false, true)] bool byHash)
+        {
+            byte[] ssab = LoadRingoBytes();
+            if (ssab == null) Assert.Ignore("The Ringo fixture is unavailable (converted from the SDK's tests/Ringo).");
+            using (var player = new SpriteStudioInternalPlayer())
+            {
+                player.LoadSsab(ssab);
+                uint hash = 0;
+                var binary = ss.format.SsAnimeBinary.GetRootAsSsAnimeBinary(new Google.FlatBuffers.ByteBuffer(ssab));
+                for (int i = 0; i < binary.AnimationsLength; i++)
+                    if (binary.Animations(i)?.Name == RingoAnimation) hash = binary.Animations(i).Value.NameHash;
+                Assert.IsTrue(byHash ? player.SetupAnimationByHash(hash) : player.SetupAnimation(RingoAnimation));
+                int posed = 0;
+                for (int i = 0; i < player.GetPartNames().Length; i++)
+                    if (player.TryGetPartTransform(i, out Matrix4x4 m) && !m.GetColumn(3).Equals(new Vector4(0f, 0f, 0f, 1f))) posed++;
+                Assert.Greater(posed, 0);
+            }
+        }
+
         /// <summary>
         /// Builds one frame under the given root transform and copies out what the two consumers produced:
         /// the vertex positions, and one part's world matrix.

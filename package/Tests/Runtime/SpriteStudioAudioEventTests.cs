@@ -305,6 +305,26 @@ namespace SpriteStudio.Runtime.Tests
         }
 
         [Test]
+        public void MovingTrackZerosMainSource_IsASeek([Values("playing", "paused", "stopped")] string state)
+        {
+            if (!Application.isPlaying) Assert.Ignore("The built-in playback runs in Play mode only.");
+            var player = MakePlayingSoundPlayer(out int keyFrame);
+            try
+            {
+                int notified = 0;
+                player.OnAudio += a => { if (a.FrameNo == keyFrame) notified++; };
+                if (state == "paused") player.Pause();
+                if (state == "stopped") player.Stop();
+                Assert.IsTrue(player.SetSourceFrame(player.GetTrackMainSource(0), keyFrame));
+                player.PrepareFrame(1f / 60f, out _, out _);
+
+                Assert.Greater(notified, 0, "the landing frame's key is reported");
+                Assert.IsNull(player.GetComponent<AudioSource>(), "and not sounded");
+            }
+            finally { Object.DestroyImmediate(player.gameObject); }
+        }
+
+        [Test]
         public void PlayingOntoAKey_SoundsIt_UntilStopAllSounds()
         {
             // The control for the test above: the same key, reached by playing rather than by a seek. The

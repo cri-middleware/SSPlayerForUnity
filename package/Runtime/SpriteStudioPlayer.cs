@@ -826,7 +826,7 @@ namespace SpriteStudio.Runtime
         public float GetSourceWeight(int source) => _core.Internal?.GetSourceWeight(source) ?? 0f;
 
         /// <summary>Moves a source's playhead.</summary>
-        public bool SetSourceFrame(int source, float frameNo) => _core.Internal?.SetSourceFrame(source, frameNo) ?? false;
+        public bool SetSourceFrame(int source, float frameNo) => _core.SetSourceFrame(source, frameNo);
 
         /// <inheritdoc cref="SetSourceFrame"/>
         public float GetSourceFrame(int source) => _core.Internal?.GetSourceFrame(source) ?? 0f;
