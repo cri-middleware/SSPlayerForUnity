@@ -1903,14 +1903,14 @@ internal struct MaskPartData
                 bool looped = NativeMethods.ss_runtime_just_looped(_handle.ptr);
                 int eventEnd = CapturePassedEvents();
 
-                if (rising)
-                {
-                    OnAnimationFinished?.Invoke();
-                    if (DispatchInterrupted(generation)) return;
-                }
                 if (looped)
                 {
                     OnAnimationLooped?.Invoke();
+                    if (DispatchInterrupted(generation)) return;
+                }
+                if (rising)
+                {
+                    OnAnimationFinished?.Invoke();
                     if (DispatchInterrupted(generation)) return;
                 }
 

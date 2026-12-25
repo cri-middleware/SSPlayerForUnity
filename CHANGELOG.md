@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **A seek from an event handler lands like any other.** Setting `FrameNo` in a handler, `OnAnimationFinished` for example, played the sound on the frame it landed on. The key is still reported to `OnAudio`, on the next update, and does not sound.
 - **`SetAnimation()` without `Play()` starts Instance and Effect parts from the new animation's keys.** Where both animations keyed the part on the same frame, usually frame 0, the part kept the previous animation's section, loop count, direction and speed. A Timeline track with one clip after another, the Edit mode preview, and a UI state held under reduced motion showed it.
+- **`OnAnimationLooped` comes before `OnAnimationFinished`** when one update crosses the last loop boundary and the end, as a long frame can. They came the other way round.
 
 ## [7.0.0] - 2026-12-24
 
